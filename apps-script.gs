@@ -1,7 +1,7 @@
 /**
  * MissionGrid founding sign-ups -> Google Sheet
  * Paste into Extensions > Apps Script on your sign-up sheet, then Deploy > New deployment > Web app
- * (Execute as: Me, Who has access: Anyone). Copy the /exec URL into index.html (MG_SIGNUP_ENDPOINT).
+ * (Execute as: Me, Who has access: Anyone). Copy the /exec URL into index.html (MG_SHEET_ENDPOINT).
  */
 const SHEET_NAME = 'Signups';
 const NOTIFY_EMAIL = 'hello@cybersilk.online'; // set to '' to turn off email alerts
