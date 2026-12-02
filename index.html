@@ -148,6 +148,17 @@
   details[open] summary::after{content:"–"}
   details p{color:var(--muted);margin-top:10px;font-size:15px}
 
+  /* fill-sweep buttons: an off-white fill rises from the bottom edge on hover/focus and drops back on leave */
+  #signup button,.final .btn{position:relative;overflow:hidden;isolation:isolate}
+  #signup button::before,.final .btn::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--text);
+    clip-path:inset(100% 0% 0% 0%);transition:clip-path .45s cubic-bezier(.215,.61,.355,1)}
+  #signup button:not([disabled]):hover::before,#signup button:focus-visible::before,
+  .final .btn:hover::before,.final .btn:focus-visible::before{clip-path:inset(0% 0% 0% 0%)}
+  #signup button:hover,.final .btn:hover{filter:none}
+  #signup button span,.final .btn span{display:inline-block;transition:transform .45s cubic-bezier(.215,.61,.355,1)}
+  #signup button:not([disabled]):hover span,.final .btn:hover span{transform:translateX(4px)}
+  #signup button:focus-visible,.final .btn:focus-visible{outline:2px solid var(--orange);outline-offset:3px}
+
   .final{text-align:center}
   .final h2{margin:0 auto}
   .final .btn{display:inline-flex;margin-top:30px;width:auto;padding:16px 28px;text-decoration:none;color:#111;background:var(--orange);border-radius:12px;font-weight:800}
@@ -326,7 +337,7 @@
   <section class="final reveal">
     <div class="wrap">
       <h2>Your AI. Your agents. Your rules.<br><span style="color:var(--orange)">One grid.</span></h2>
-      <a class="btn" href="#join">Claim founding access →</a>
+      <a class="btn" href="#join">Claim founding access <span aria-hidden="true">→</span></a>
     </div>
   </section>
 </main>
