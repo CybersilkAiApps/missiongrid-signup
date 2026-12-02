@@ -22,8 +22,7 @@
 </style>
 <script>
   window.MG_SHEET_ENDPOINT = "https://script.google.com/macros/s/AKfycbyB11gCpkad1jk9jNYtuQXpTqOEaclakBuzFLNBYF_F4P2ehzM7jN3k6OxgjiYrUu_d/exec";
-  window.MG_SIGNUP_ENDPOINT = "";
-  window.MG_COUNT_SHOW_FROM = 50; // the founders counter stays hidden until this many real sign-ups are in the Google Sheet // optional FormSubmit fallback, e.g. "https://formsubmit.co/ajax/hello@cybersilk.online"
+  window.MG_SIGNUP_ENDPOINT = ""; // optional FormSubmit fallback, e.g. "https://formsubmit.co/ajax/hello@cybersilk.online"
 </script>
 <style>
   :root{
@@ -59,11 +58,6 @@
   #join{scroll-margin-top:28px}
   #mg-hero{contain:layout paint}
 
-  /* sign-up counter */
-  .counter{display:flex;align-items:center;gap:12px;margin-top:26px;font-size:15px;color:var(--muted)}
-  .counter b{font-family:"Space Grotesk",Inter,sans-serif;font-size:30px;font-weight:700;color:var(--text);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
-  .counter .live{width:8px;height:8px;border-radius:50%;background:#22C55E;box-shadow:0 0 0 0 rgba(34,197,94,.6);animation:live 2s infinite}
-  @keyframes live{70%{box-shadow:0 0 0 7px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}
   .hero{display:grid;grid-template-columns:1.1fr .9fr;gap:56px;align-items:start;padding:56px 0 88px}
   .tag{display:inline-flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--orange);
     background:var(--orange-dim);border:1px solid rgba(249,115,22,.35);padding:7px 12px;border-radius:999px}
@@ -197,7 +191,6 @@
         <li><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><rect width="18" height="18" rx="5" fill="rgba(249,115,22,.15)"/><path d="m5 9.2 2.6 2.6L13 6.4" stroke="#F97316" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Early access before the public launch</span></li>
         <li><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><rect width="18" height="18" rx="5" fill="rgba(249,115,22,.15)"/><path d="m5 9.2 2.6 2.6L13 6.4" stroke="#F97316" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>A direct line to shape what we build next</span></li>
       </ul>
-      <p class="counter" id="counter" aria-live="polite" hidden><span class="live" aria-hidden="true"></span><span><b id="count">0</b> founders on the grid</span></p>
     </div>
 
     <div class="card" id="join">
@@ -354,26 +347,6 @@
     document.querySelectorAll('.reveal').forEach(el => io.observe(el));
   }catch(_){ document.querySelectorAll('.reveal').forEach(el => el.classList.add('in')); }
 
-  // Founding sign-up counter: real count from the Google Sheet, shown once it reaches MG_COUNT_SHOW_FROM
-  const countEl = document.getElementById('count');
-  const counterEl = document.getElementById('counter');
-  const SHOW_FROM = Number(window.MG_COUNT_SHOW_FROM) || 0;
-  let shown = 0;
-  function animateCount(to){
-    const from = shown, t0 = performance.now(), dur = 1200;
-    if (to === from) { countEl.textContent = to.toLocaleString(); return; }
-    (function step(t){
-      const p = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - p, 3);
-      countEl.textContent = Math.round(from + (to - from) * e).toLocaleString();
-      if (p < 1) requestAnimationFrame(step); else shown = to;
-    })(t0);
-  }
-  if (window.MG_SHEET_ENDPOINT) {
-    fetch(window.MG_SHEET_ENDPOINT + '?count=1').then(r => r.json()).then(j => {
-      if (typeof j.count === 'number' && j.count >= SHOW_FROM) { counterEl.hidden = false; animateCount(j.count); }
-    }).catch(() => {});
-  }
-
   const form = document.getElementById('signup');
   const err = document.getElementById('err');
   const btn = document.getElementById('submit');
@@ -422,7 +395,6 @@
       }
       const n = Math.abs([...payload.email].reduce((h,c) => (h*31 + c.charCodeAt(0))|0, 7)) % 9000 + 1000;
       document.getElementById('callsign').textContent = 'FOUNDER · MG-' + n;
-      if (!counterEl.hidden) animateCount(shown + 1);
       form.style.display = 'none';
       document.getElementById('success').style.display = 'block';
     } catch (ex) {
