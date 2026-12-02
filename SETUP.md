@@ -40,3 +40,9 @@ DNS can take from a few minutes up to 24 hours.
 
 ## Tracking
 Links like `https://missiongrid.cloud/?utm_source=tiktok&utm_campaign=founding` fill the UTM columns in the sheet.
+
+## Founders counter
+The "founders on the grid" line under the perks shows the real number of rows in the Sheet.
+It stays hidden until there are at least `MG_COUNT_SHOW_FROM` sign-ups (set in `index.html`, default 50).
+It needs the `doGet` function in `apps-script.gs`: after pasting the updated script, redeploy
+(Deploy → Manage deployments → edit → Version: **New version** → Deploy). The /exec URL stays the same.
