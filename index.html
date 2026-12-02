@@ -88,6 +88,9 @@
   .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
   .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
   .consent{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--muted);margin:6px 0 18px}
+  .consent+.consent{margin-top:-8px}
+  .consent a,.fine a,footer a{color:var(--text);text-decoration:underline;text-underline-offset:2px}
+  .consent a:hover,.fine a:hover,footer a:hover{color:var(--orange)}
   .consent input{width:16px;height:16px;margin-top:2px;accent-color:var(--orange);flex:none;padding:0}
   button{width:100%;font:inherit;font-weight:800;font-size:16px;letter-spacing:.01em;color:#111;background:var(--orange);border:0;border-radius:12px;padding:16px;cursor:pointer;transition:transform .12s,filter .15s;display:flex;justify-content:center;align-items:center;gap:10px}
   button:hover{filter:brightness(1.08)}
@@ -216,10 +219,11 @@
           </select>
         </div>
         <div class="hp" aria-hidden="true"><label for="company_site">Leave blank</label><input id="company_site" name="company_site" tabindex="-1" autocomplete="off"></div>
-        <label class="consent"><input type="checkbox" id="consent" name="consent" required> <span>Email me launch updates about MissionGrid. Unsubscribe anytime.</span></label>
+        <label class="consent"><input type="checkbox" id="agree" name="agree" required> <span>I'm 18+ and agree to the <a href="terms.html" target="_blank" rel="noopener">Founding Access Terms</a> and <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.</span></label>
+        <label class="consent"><input type="checkbox" id="consent" name="consent" required> <span>Email me my founding access and launch updates about MissionGrid. Unsubscribe anytime.</span></label>
         <button type="submit" id="submit">Join the founding launch <span aria-hidden="true">→</span></button>
         <div class="err" id="err" role="alert"></div>
-        <p class="fine">You bring your own AI provider keys. We never sell your data.</p>
+        <p class="fine">You bring your own AI provider keys. We never sell your data. <a href="privacy.html">Privacy</a></p>
       </form>
 
       <div class="success" id="success" aria-live="polite">
@@ -327,7 +331,7 @@
 
 <footer>
   <div class="wrap">
-    <span>© <span id="yr"></span> MissionGrid. All rights reserved.</span>
+    <span>© <span id="yr"></span> MissionGrid. All rights reserved. · <a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a></span>
     <span class="mono">missiongrid.cloud</span>
   </div>
 </footer>
@@ -358,11 +362,13 @@
     if (!d.name || d.name.trim().length < 2) { err.textContent = 'Please enter your name.'; return; }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(d.email || '')) { err.textContent = 'Please enter a valid email.'; return; }
     if (!d.role) { err.textContent = 'Please choose what best describes you.'; return; }
+    if (!document.getElementById('agree').checked) { err.textContent = 'Please agree to the Founding Access Terms and Privacy Policy to join.'; return; }
     if (!document.getElementById('consent').checked) { err.textContent = 'Please tick the box so we can email your launch access.'; return; }
 
     btn.disabled = true; btn.firstChild.textContent = 'Locking in your spot… ';
     const payload = { name:d.name.trim(), email:d.email.trim().toLowerCase(), role:d.role, agents:d.agents||'', ...params(),
-                      page:location.href, ts:new Date().toISOString() };
+                      page:location.href, ts:new Date().toISOString(),
+                      terms_accepted:'yes', terms_version:'2026-12-03', marketing_consent:'yes' };
 
     try {
       if (window.MG_SHEET_ENDPOINT) {
