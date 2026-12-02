@@ -45,6 +45,13 @@ function doPost(e) {
   }
 }
 
+/** GET ?count=1 returns how many people have signed up (for the counter on the page). */
+function doGet(e) {
+  const sh = getSheet_().getSheetByName(SHEET_NAME);
+  const count = sh ? Math.max(0, sh.getLastRow() - 1) : 0;
+  return out({ ok: true, count: count });
+}
+
 function out(o) {
   return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
 }
