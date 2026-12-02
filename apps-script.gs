@@ -15,7 +15,7 @@ function doPost(e) {
     const email = String(d.email || '').trim().toLowerCase();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return out({ ok: false, error: 'bad email' });
 
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const ss = getSheet_();
     let sh = ss.getSheetByName(SHEET_NAME);
     if (!sh) { sh = ss.insertSheet(SHEET_NAME); sh.appendRow(HEADERS); sh.setFrozenRows(1); }
 
@@ -36,7 +36,7 @@ function doPost(e) {
         subject: 'New MissionGrid founder: ' + clip(d.name),
         body: 'Name: ' + clip(d.name) + '\nEmail: ' + email + '\nRole: ' + clip(d.role) +
               '\nAgents used: ' + (clip(d.agents) || '-') + '\nSource: ' + src +
-              '\nTotal sign-ups: ' + (sh.getLastRow() - 1) + '\n\nSheet: ' + SpreadsheetApp.getActiveSpreadsheet().getUrl()
+              '\nTotal sign-ups: ' + (sh.getLastRow() - 1) + '\n\nSheet: ' + ss.getUrl()
       });
     }
     return out({ ok: true });
@@ -47,4 +47,29 @@ function doPost(e) {
 
 function out(o) {
   return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+}
+
+/**
+ * Uses the sheet this script is attached to. If the script was made on its own
+ * (script.google.com), it creates "MissionGrid Founding Sign-ups" in your Drive once
+ * and reuses it from then on.
+ */
+function getSheet_() {
+  const active = SpreadsheetApp.getActiveSpreadsheet();
+  if (active) return active;
+  const props = PropertiesService.getScriptProperties();
+  const id = props.getProperty('SHEET_ID');
+  if (id) return SpreadsheetApp.openById(id);
+  const ss = SpreadsheetApp.create('MissionGrid Founding Sign-ups');
+  props.setProperty('SHEET_ID', ss.getId());
+  return ss;
+}
+
+/** Run this once from the editor (select "setup" > Run) to approve access and create the sheet. */
+function setup() {
+  const ss = getSheet_();
+  let sh = ss.getSheetByName(SHEET_NAME);
+  if (!sh) { sh = ss.insertSheet(SHEET_NAME); sh.appendRow(HEADERS); sh.setFrozenRows(1); }
+  if (NOTIFY_EMAIL) MailApp.getRemainingDailyQuota();
+  Logger.log('Sign-ups sheet: ' + ss.getUrl());
 }
