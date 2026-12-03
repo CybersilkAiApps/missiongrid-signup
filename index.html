@@ -127,6 +127,19 @@
   .unified span{font-size:12px;padding:10px 8px;text-align:center;border-radius:8px;background:#111;border:1px solid var(--line)}
   .unified span.core{background:var(--orange);color:#111;font-weight:800;border-color:var(--orange)}
 
+
+  /* what we solve */
+  .solves{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:48px}
+  .solve{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:26px;display:flex;flex-direction:column;gap:14px;transition:border-color .2s}
+  .solve:hover{border-color:rgba(249,115,22,.5)}
+  .solve .num{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--orange);letter-spacing:.12em}
+  .solve h3{font-size:20px;font-weight:800;letter-spacing:-.015em;line-height:1.2}
+  .solve .pain{color:var(--muted);font-size:14.5px}
+  .solve .fix{border-top:1px dashed var(--line);padding-top:14px;font-size:14.5px}
+  .solve .fix b{display:block;font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--orange);margin-bottom:6px;font-family:"JetBrains Mono",monospace;font-weight:600}
+  .solve .src{font-size:11.5px;color:#6f6d66;margin-top:auto}
+  .solve .src a{color:#8a887f}
+
   /* features */
   .features{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-top:48px}
   .feat{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:22px;transition:border-color .2s,transform .2s}
@@ -179,6 +192,7 @@
     .contrast{grid-template-columns:1fr}
     .contrast .arrow{transform:rotate(90deg);justify-self:center}
     .steps{grid-template-columns:1fr}
+    .solves{grid-template-columns:1fr}
   }
   @media (max-width:560px){
     .features{grid-template-columns:1fr}.features .feat:last-child{grid-column:auto}
@@ -278,6 +292,41 @@
             <span>Outputs</span><span class="core">ONE GRID</span><span>Security</span>
             <span>Monitoring</span><span>Keys vault</span><span>Your team</span>
           </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="reveal" id="solves">
+    <div class="wrap">
+      <p class="eyebrow mono">// what we solve</p>
+      <h2>Four problems every AI team hits. One grid that fixes them.</h2>
+      <p class="intro">Running more than a couple of AI agents gets messy fast. Here's what MissionGrid takes off your plate.</p>
+      <div class="solves">
+        <div class="solve">
+          <span class="num">01 · TOO MANY TOOLS</span>
+          <h3>You're the copy-paste layer between your AI.</h3>
+          <p class="pain">Five tools, five tabs. You move outputs from one to the next and explain everything again, every time.</p>
+          <p class="fix"><b>Connect + Command</b>Dock agents from different AI providers into one command deck, using your own keys, and talk to any of them without switching tabs.</p>
+        </div>
+        <div class="solve">
+          <span class="num">02 · DISCONNECTED AGENTS</span>
+          <h3>Your agents don't talk to each other.</h3>
+          <p class="pain">Each agent lives on its own platform with its own login and its own results, so the same update gets typed in five places.</p>
+          <p class="fix"><b>Connect + Direct</b>Bring your agents into one workspace, run them from one place, and send every agent's output to a single destination.</p>
+        </div>
+        <div class="solve">
+          <span class="num">03 · NO VISIBILITY</span>
+          <h3>You can't see what your agents are doing.</h3>
+          <p class="pain">Checking what ran, what it returned and what broke means logging into dashboard after dashboard. Most teams simply don't know.</p>
+          <p class="fix"><b>Monitor</b>The Live Operations Centre shows every agent you've docked: what it's running, what it returned and when it fails, live, on one screen.</p>
+          <p class="src">82% of enterprises have AI agents they don't know about. <a href="https://itbrief.com.au/story/unknown-ai-agents-plague-82-of-enterprises-survey-finds" target="_blank" rel="noopener">Cloud Security Alliance, 2026</a></p>
+        </div>
+        <div class="solve">
+          <span class="num">04 · KEYS &amp; ROGUE AGENTS</span>
+          <h3>Leaked keys and agents that go off-script.</h3>
+          <p class="pain">API keys end up in docs, browsers and chat windows, and agents can act beyond their job. One leaked key can mean a bill in the tens of thousands.</p>
+          <p class="fix"><b>Protect · ARGOS</b>Keys live in a secure server-side vault, never in your browser. Add ARGOS, our security layer, to watch your docked agents and flag what looks wrong.</p>
         </div>
       </div>
     </div>
