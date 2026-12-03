@@ -245,7 +245,7 @@
     <div class="card" id="join">
       <form id="signup" novalidate>
         <div class="offer"><b id="offerBig">2 months free</b><span id="offerSmall">founding access</span></div>
-        <p class="sub" id="offerSub">Join the founding launch and get 2 months of the MissionGrid core platform free. We'll email you when your grid is ready.</p>
+        <p class="sub" id="offerSub">Answer 3 quick questions to help us build MissionGrid and get 2 months of the core platform free. We'll email you when your grid is ready.</p>
 
         <div class="row">
           <div class="field"><label for="name">Name</label><input id="name" name="name" autocomplete="name" placeholder="Alex Rivera" required></div>
@@ -270,9 +270,9 @@
           </select>
         </div>
 
-        <p class="survey-head mono">Help us build it · 30 sec</p>
+        <p class="survey-head mono">Answer 3 quick questions · unlock 2 months free</p>
         <fieldset class="field" style="border:0">
-          <legend style="font-size:13px;font-weight:600;margin-bottom:9px">Which features would you use most? <span class="opt">Pick any</span></legend>
+          <legend style="font-size:13px;font-weight:600;margin-bottom:9px">Which features would you use most? <span class="opt">Pick at least one</span></legend>
           <div class="chips">
             <label class="chip"><input type="checkbox" name="features" value="Universal Agent Docking"><span>Agent Docking</span></label>
             <label class="chip"><input type="checkbox" name="features" value="Central Communication"><span>One command deck</span></label>
@@ -437,7 +437,7 @@
       <p class="eyebrow mono">// founding access</p>
       <h2>How the founding launch works.</h2>
       <div class="steps">
-        <div class="step"><h3>Claim your spot</h3><p>Sign up above. It takes under a minute and there's no card required.</p></div>
+        <div class="step"><h3>Claim your spot</h3><p>Sign up above and answer 3 quick questions to unlock 2 months free. It takes under a minute and there's no card required.</p></div>
         <div class="step"><h3>Get launch access</h3><p>We'll email founding members first when MissionGrid opens.</p></div>
         <div class="step"><h3>Run free for 2 months</h3><p>Your founding account includes 2 months of the MissionGrid core platform free, starting when your account is activated.</p></div>
       </div>
@@ -508,6 +508,7 @@
     if (!d.name || d.name.trim().length < 2) { err.textContent = 'Please enter your name.'; return; }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(d.email || '')) { err.textContent = 'Please enter a valid email.'; return; }
     if (!d.role) { err.textContent = 'Please choose what best describes you.'; return; }
+    if (!new FormData(form).getAll('features').length) { err.textContent = 'Pick at least one feature to unlock your 2 months free.'; return; }
     if (!d.pay) { err.textContent = 'Please choose what you would pay per month.'; return; }
     if (!d.heard) { err.textContent = 'Please tell us how you heard about us.'; return; }
     const features = new FormData(form).getAll('features').join(', ');
