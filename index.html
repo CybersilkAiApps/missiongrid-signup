@@ -73,7 +73,7 @@
   .nav-cta:hover{border-color:var(--orange)}
 
   /* hero */
-  .hero{display:grid;grid-template-columns:1fr minmax(380px,460px);gap:64px;align-items:start;padding-top:40px;padding-bottom:96px}
+  .hero{display:grid;grid-template-columns:1fr minmax(380px,460px);gap:64px;align-items:start;padding-top:72px;padding-bottom:96px}
   .tag{display:inline-flex;align-items:center;gap:9px;font-family:var(--f-mono);font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--orange);
     background:var(--orange-dim);border:1px solid var(--orange-line);padding:7px 12px;border-radius:999px}
   .tag .dot{width:7px;height:7px;border-radius:50%;background:var(--orange);animation:pulse 2s infinite}
@@ -107,6 +107,7 @@
 
   /* form card */
   #join{scroll-margin-top:24px}
+  #mg-hero{contain:layout paint}
   .card{background:linear-gradient(180deg,var(--panel-2),var(--panel));border:1px solid var(--line);border-radius:18px;padding:28px;
     box-shadow:0 40px 90px -40px rgba(0,0,0,.9),0 0 0 1px rgba(249,115,22,.06)}
   .card-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:4px}
@@ -299,20 +300,8 @@
 <body>
 <div class="backdrop"></div><div class="glow"></div>
 
-<header class="wrap">
-  <nav aria-label="Main">
-    <a class="brand" href="#" aria-label="MissionGrid home">
-      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#161617" stroke="#26262A"/><g fill="#F2F0E9"><circle cx="8" cy="8" r="2.2"/><circle cx="16" cy="8" r="2.2"/><circle cx="24" cy="8" r="2.2"/><circle cx="8" cy="16" r="2.2"/><circle cx="24" cy="16" r="2.2"/><circle cx="8" cy="24" r="2.2"/><circle cx="16" cy="24" r="2.2"/><circle cx="24" cy="24" r="2.2"/></g><g stroke="#F97316" stroke-width="1" opacity=".55"><path d="M8 8l5 5M24 8l-5 5M8 24l5-5M24 24l-5-5M16 8v4M16 24v-4M8 16h4M24 16h-4"/></g><rect x="12.5" y="12.5" width="7" height="7" rx="1.5" fill="#F97316"/></svg>
-      <span class="wordmark">MISSIONGRID</span>
-    </a>
-    <div class="nav-links">
-      <a href="#platform">Platform</a>
-      <a href="#argos">ARGOS</a>
-      <a href="#faq">FAQ</a>
-      <a class="nav-cta" href="#join">Claim founding access</a>
-    </div>
-  </nav>
-</header>
+<div id="mg-hero" style="height:100svh;background:#0B0B0C"></div>
+<noscript><style>#mg-hero{display:none}</style></noscript>
 
 <main>
   <div class="wrap hero">
@@ -791,5 +780,6 @@
     }
   });
 </script>
+<script src="hero.js" defer></script>
 </body>
 </html>
