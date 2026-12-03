@@ -7,220 +7,287 @@
 <meta name="description" content="MissionGrid is the command centre for the AI agents you already have. Founding members get 2 months of the core platform free.">
 <meta property="og:title" content="MissionGrid — Founding Access">
 <meta property="og:description" content="Everything AI. Together. Founding members get 2 months free.">
-<meta name="theme-color" content="#111111">
+<meta name="theme-color" content="#0B0B0C">
+<meta name="color-scheme" content="dark">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800;900&family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@500;700&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23111'/%3E%3Cg fill='%23F2F0E9'%3E%3Ccircle cx='7' cy='7' r='2.4'/%3E%3Ccircle cx='16' cy='7' r='2.4'/%3E%3Ccircle cx='25' cy='7' r='2.4'/%3E%3Ccircle cx='7' cy='16' r='2.4'/%3E%3Ccircle cx='25' cy='16' r='2.4'/%3E%3Ccircle cx='7' cy='25' r='2.4'/%3E%3Ccircle cx='16' cy='25' r='2.4'/%3E%3Ccircle cx='25' cy='25' r='2.4'/%3E%3C/g%3E%3Crect x='12' y='12' width='8' height='8' rx='1.5' fill='%23F97316'/%3E%3C/svg%3E">
-<style>
-  /* ================================================================
+<!-- ================================================================
      SETUP: paste your Google Apps Script web app URL into
      MG_SHEET_ENDPOINT below (see SETUP.md). Sign-ups land in your
      Google Sheet and the script emails hello@cybersilk.online.
      Until it's set, the form runs in demo mode and saves nothing.
-     ================================================================ */
-</style>
+     ================================================================ -->
 <script>
   window.MG_SHEET_ENDPOINT = "https://script.google.com/macros/s/AKfycbyB11gCpkad1jk9jNYtuQXpTqOEaclakBuzFLNBYF_F4P2ehzM7jN3k6OxgjiYrUu_d/exec";
   window.MG_SIGNUP_ENDPOINT = ""; // optional FormSubmit fallback, e.g. "https://formsubmit.co/ajax/hello@cybersilk.online"
 </script>
 <style>
+  /* Design system (UI/UX Pro Max): style HUD/FUI-lite on Dark Mode (OLED) · type Space Grotesk + DM Sans + JetBrains Mono
+     · pattern Waitlist (form above the fold, product teaser, sticky CTA) · brand palette kept: charcoal, #F97316, off-white */
   :root{
-    --bg:#0E0E0F; --panel:#161617; --panel-2:#1C1C1E; --line:#2A2A2D;
-    --text:#F2F0E9; --muted:#9A988F; --orange:#F97316; --orange-dim:rgba(249,115,22,.14);
-    --radius:14px;
+    --bg:#0B0B0C; --panel:#121213; --panel-2:#18181A; --field:#0E0E0F;
+    --line:#26262A; --line-2:#34343A;
+    --text:#F2F0E9; --muted:#A3A198; --dim:#77756D;
+    --orange:#F97316; --orange-hi:#FB8A3C; --orange-dim:rgba(249,115,22,.13); --orange-line:rgba(249,115,22,.42);
+    --danger:#FF8A65;
+    --r:14px;
+    --f-head:"Space Grotesk",system-ui,sans-serif;
+    --f-body:"DM Sans",system-ui,-apple-system,sans-serif;
+    --f-mono:"JetBrains Mono",ui-monospace,monospace;
+    --ease:cubic-bezier(.215,.61,.355,1);
   }
   *{box-sizing:border-box;margin:0;padding:0}
   html{scroll-behavior:smooth}
-  body{font-family:Inter,system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  body{font-family:var(--f-body);background:var(--bg);color:var(--text);line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden}
   a{color:inherit}
-  .mono{font-family:"JetBrains Mono",ui-monospace,monospace}
-  .wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+  .mono{font-family:var(--f-mono)}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+  :focus-visible{outline:2px solid var(--orange);outline-offset:3px}
 
-  /* grid backdrop */
-  .backdrop{position:fixed;inset:0;z-index:-1;pointer-events:none;will-change:transform;transform:translateZ(0);
+  /* backdrop: hairline grid + low glow */
+  .backdrop{position:fixed;inset:0;z-index:-1;pointer-events:none;
     background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
-    background-size:56px 56px;opacity:.35;
-    mask-image:radial-gradient(ellipse 80% 60% at 50% 0%,#000 30%,transparent 75%);
-    -webkit-mask-image:radial-gradient(ellipse 80% 60% at 50% 0%,#000 30%,transparent 75%)}
-  .glow{position:fixed;top:-240px;left:50%;transform:translate3d(-50%,0,0);will-change:transform;width:820px;height:520px;z-index:-1;pointer-events:none;
-    background:radial-gradient(closest-side,rgba(249,115,22,.18),transparent)}
+    background-size:64px 64px;opacity:.32;
+    mask-image:radial-gradient(ellipse 85% 55% at 50% 0%,#000 25%,transparent 75%);
+    -webkit-mask-image:radial-gradient(ellipse 85% 55% at 50% 0%,#000 25%,transparent 75%)}
+  .glow{position:fixed;top:-260px;left:50%;transform:translateX(-50%);width:900px;height:560px;z-index:-1;pointer-events:none;
+    background:radial-gradient(closest-side,rgba(249,115,22,.16),transparent)}
+
+  /* HUD corner brackets */
+  .hud{position:relative}
+  .hud::before,.hud::after{content:"";position:absolute;width:14px;height:14px;pointer-events:none;border:1.5px solid var(--orange)}
+  .hud::before{top:-1px;left:-1px;border-right:0;border-bottom:0;border-top-left-radius:6px}
+  .hud::after{bottom:-1px;right:-1px;border-left:0;border-top:0;border-bottom-right-radius:6px}
 
   /* nav */
-  nav{display:flex;align-items:center;justify-content:space-between;padding:22px 0}
-  .brand{display:flex;align-items:center;gap:12px;text-decoration:none}
-  .brand svg{width:34px;height:34px}
-  .wordmark{font-weight:900;letter-spacing:.14em;font-size:15px}
-  .nav-cta{font-size:14px;font-weight:600;text-decoration:none;padding:10px 16px;border:1px solid var(--line);border-radius:999px;transition:border-color .2s}
+  nav{display:flex;align-items:center;justify-content:space-between;padding:20px 0;gap:16px}
+  .brand{display:flex;align-items:center;gap:11px;text-decoration:none}
+  .brand svg{width:32px;height:32px}
+  .wordmark{font-family:var(--f-head);font-weight:700;letter-spacing:.16em;font-size:15px}
+  .nav-links{display:flex;align-items:center;gap:26px;font-size:14px;color:var(--muted)}
+  .nav-links a{text-decoration:none;transition:color .2s}
+  .nav-links a:hover{color:var(--text)}
+  .nav-cta{white-space:nowrap;color:var(--text)!important;font-weight:500;padding:9px 15px;border:1px solid var(--line-2);border-radius:999px;transition:border-color .2s}
   .nav-cta:hover{border-color:var(--orange)}
 
   /* hero */
-  #join{scroll-margin-top:28px}
-  #mg-hero{contain:layout paint}
-
-  .hero{display:grid;grid-template-columns:1.1fr .9fr;gap:56px;align-items:start;padding:56px 0 88px}
-  .tag{display:inline-flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--orange);
-    background:var(--orange-dim);border:1px solid rgba(249,115,22,.35);padding:7px 12px;border-radius:999px}
-  .tag .dot{width:7px;height:7px;border-radius:50%;background:var(--orange);box-shadow:0 0 0 0 rgba(249,115,22,.7);animation:pulse 2s infinite}
-  @keyframes pulse{70%{box-shadow:0 0 0 8px rgba(249,115,22,0)}100%{box-shadow:0 0 0 0 rgba(249,115,22,0)}}
-  h1,.h1{font-size:clamp(42px,6.4vw,76px);line-height:.98;font-weight:900;letter-spacing:-.035em;margin:22px 0 22px}
-  .h1 em{font-style:normal;color:var(--orange)}
-  .lede{font-size:19px;color:var(--muted);max-width:540px}
-  .lede strong{color:var(--text);font-weight:600}
-  .perks{list-style:none;margin-top:30px;display:grid;gap:12px}
+  .hero{display:grid;grid-template-columns:1fr minmax(380px,460px);gap:64px;align-items:start;padding-top:72px;padding-bottom:96px}
+  .tag{display:inline-flex;align-items:center;gap:9px;font-family:var(--f-mono);font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--orange);
+    background:var(--orange-dim);border:1px solid var(--orange-line);padding:7px 12px;border-radius:999px}
+  .tag .dot{width:7px;height:7px;border-radius:50%;background:var(--orange);animation:pulse 2s infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(249,115,22,.65)}70%{box-shadow:0 0 0 8px rgba(249,115,22,0)}100%{box-shadow:0 0 0 0 rgba(249,115,22,0)}}
+  h1{font-family:var(--f-head);font-size:clamp(44px,6.6vw,84px);line-height:.95;font-weight:700;letter-spacing:-.045em;margin:24px 0 22px}
+  h1 em{font-style:normal;color:var(--orange)}
+  .lede{font-size:18.5px;color:var(--muted);max-width:540px}
+  .lede strong{color:var(--text);font-weight:500}
+  .perks{list-style:none;margin-top:26px;display:grid;gap:11px}
   .perks li{display:flex;gap:12px;align-items:flex-start;font-size:15.5px}
   .perks svg{flex:none;margin-top:3px}
 
+  /* product teaser: command deck preview */
+  .deck{margin-top:40px;background:linear-gradient(180deg,var(--panel-2),var(--panel));border:1px solid var(--line);border-radius:16px;overflow:hidden;max-width:560px}
+  .deck-top{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line);font-family:var(--f-mono);font-size:11px;letter-spacing:.12em;color:var(--dim);text-transform:uppercase}
+  .deck-top b{color:var(--muted);font-weight:500}
+  .deck-rows{position:relative;padding:8px}
+  .deck-row{display:grid;grid-template-columns:30px 1fr auto auto;gap:12px;align-items:center;padding:10px 10px;border-radius:10px;font-size:13.5px}
+  .deck-row+.deck-row{border-top:1px dashed var(--line)}
+  .bot{width:30px;height:30px;border-radius:8px;display:grid;place-items:center}
+  .bot svg{width:18px;height:18px}
+  .deck-row .nm{font-weight:500}
+  .deck-row .nm small{display:block;font-family:var(--f-mono);font-size:10.5px;color:var(--dim);letter-spacing:.06em;font-weight:400}
+  .st{font-family:var(--f-mono);font-size:10.5px;letter-spacing:.1em;padding:4px 8px;border-radius:6px;border:1px solid var(--line-2);color:var(--muted)}
+  .st.live{color:#111;background:var(--orange);border-color:var(--orange);font-weight:600}
+  .shield{display:inline-flex;align-items:center;gap:5px;font-family:var(--f-mono);font-size:10.5px;color:var(--orange);letter-spacing:.08em}
+  .scan{position:absolute;left:0;right:0;top:0;height:40px;pointer-events:none;
+    background:linear-gradient(180deg,transparent,rgba(249,115,22,.07),transparent);animation:scan 4.5s linear infinite}
+  @keyframes scan{from{transform:translateY(-40px)}to{transform:translateY(260px)}}
+  .deck-foot{display:flex;justify-content:space-between;gap:12px;padding:11px 16px;border-top:1px solid var(--line);font-family:var(--f-mono);font-size:10.5px;color:var(--dim);letter-spacing:.08em}
+
   /* form card */
-  .card{background:linear-gradient(180deg,var(--panel-2),var(--panel));border:1px solid var(--line);border-radius:20px;padding:30px;position:relative;
-    box-shadow:0 30px 80px -30px rgba(0,0,0,.8)}
-  .card::before{content:"";position:absolute;inset:-1px;border-radius:20px;padding:1px;pointer-events:none;
-    background:linear-gradient(160deg,rgba(249,115,22,.55),transparent 40%);
-    -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
-  .offer{display:flex;align-items:baseline;gap:10px;margin-bottom:6px}
-  .offer b{font-size:40px;font-weight:900;letter-spacing:-.03em;color:var(--orange)}
-  .offer span{font-weight:600}
-  .card p.sub{color:var(--muted);font-size:14px;margin-bottom:22px}
-  label{display:block;font-size:13px;font-weight:600;margin:0 0 7px}
-  .field{margin-bottom:16px}
-  input,select{width:100%;font:inherit;font-size:15px;color:var(--text);background:#0F0F10;border:1px solid var(--line);border-radius:10px;padding:13px 14px;outline:none;transition:border-color .15s,box-shadow .15s}
+  #join{scroll-margin-top:24px}
+  #mg-hero{contain:layout paint}
+  .card{background:linear-gradient(180deg,var(--panel-2),var(--panel));border:1px solid var(--line);border-radius:18px;padding:28px;
+    box-shadow:0 40px 90px -40px rgba(0,0,0,.9),0 0 0 1px rgba(249,115,22,.06)}
+  .card-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:4px}
+  .offer{font-family:var(--f-head);font-size:34px;font-weight:700;letter-spacing:-.035em;color:var(--orange);line-height:1.1}
+  .offer-lab{font-family:var(--f-mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+  .card .sub{color:var(--muted);font-size:14px;margin:6px 0 20px}
+
+  /* stepper */
+  .stepper{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:22px}
+  .stepper li{list-style:none;font-family:var(--f-mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+  .stepper li::before{content:"";display:block;height:3px;border-radius:3px;background:var(--line-2);margin-bottom:8px;transition:background .3s var(--ease)}
+  .stepper li.on{color:var(--text)}
+  .stepper li.on::before,.stepper li.done::before{background:var(--orange)}
+  .stepper li.done{color:var(--muted)}
+
+  .step{display:none}
+  .step.active{display:block;animation:stepIn .35s var(--ease)}
+  @keyframes stepIn{from{opacity:0;transform:translateX(10px)}to{opacity:1;transform:none}}
+  .step-title{font-family:var(--f-head);font-size:19px;font-weight:600;letter-spacing:-.015em;margin-bottom:16px}
+
+  label,.legend{display:block;font-size:13px;font-weight:500;margin:0 0 7px}
+  .field{margin-bottom:15px;border:0}
+  .opt{color:var(--dim);font-weight:400}
+  input,select{width:100%;font:inherit;font-size:15px;color:var(--text);background:var(--field);border:1px solid var(--line-2);border-radius:10px;padding:12px 14px;min-height:46px;outline:none;transition:border-color .15s,box-shadow .15s}
   input::placeholder{color:#5f5e58}
   input:focus,select:focus{border-color:var(--orange);box-shadow:0 0 0 3px var(--orange-dim)}
-  select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none'%3E%3Cpath d='M1 1.5 6 6.5l5-5' stroke='%239A988F' stroke-width='1.6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:36px}
+  select{appearance:none;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none'%3E%3Cpath d='M1 1.5 6 6.5l5-5' stroke='%23A3A198' stroke-width='1.6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:36px}
+  [aria-invalid="true"]{border-color:var(--danger)!important}
+  .ferr{display:none;color:var(--danger);font-size:12.5px;margin-top:6px}
+  .ferr.show{display:block}
   .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
   .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
-  .consent{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--muted);margin:6px 0 18px}
-  .consent+.consent{margin-top:-8px}
-  .consent a,.fine a,footer a{color:var(--text);text-decoration:underline;text-underline-offset:2px}
-  .consent a:hover,.fine a:hover,footer a:hover{color:var(--orange)}
-  .consent input{width:16px;height:16px;margin-top:2px;accent-color:var(--orange);flex:none;padding:0}
-  button{width:100%;font:inherit;font-weight:800;font-size:16px;letter-spacing:.01em;color:#111;background:var(--orange);border:0;border-radius:12px;padding:16px;cursor:pointer;transition:transform .12s,filter .15s;display:flex;justify-content:center;align-items:center;gap:10px}
-  button:hover{filter:brightness(1.08)}
-  button:active{transform:translateY(1px)}
-  button[disabled]{opacity:.6;cursor:wait}
-  .err{color:#FF8A65;font-size:13px;margin-top:10px;min-height:1em}
-  .fine{font-size:12px;color:#6f6d66;margin-top:14px;text-align:center}
-  .success{display:none;text-align:center;padding:24px 4px}
-  .success .tick{width:64px;height:64px;border-radius:50%;background:var(--orange-dim);border:1px solid rgba(249,115,22,.5);display:grid;place-items:center;margin:0 auto 18px}
-  .success h3{font-size:24px;font-weight:900;letter-spacing:-.02em;margin-bottom:8px}
-  .success p{color:var(--muted);font-size:15px}
-  .spots{display:flex;align-items:center;gap:12px;margin:-8px 0 20px;font-size:12.5px;color:var(--muted)}
-  .spots[hidden]{display:none}
-  .spots-bar{flex:1;height:6px;border-radius:999px;background:#0F0F10;border:1px solid var(--line);overflow:hidden}
-  .spots-bar i{display:block;height:100%;width:0;background:var(--orange);transition:width .8s ease}
-  .survey-head{display:flex;align-items:center;gap:10px;margin:6px 0 16px;font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--orange)}
-  .survey-head::after{content:"";flex:1;height:1px;background:var(--line)}
-  .opt{color:var(--muted);font-weight:500}
-  .chips{display:flex;flex-wrap:wrap;gap:8px;border:0}
-  .chip{position:relative;margin:0;font-size:13px;font-weight:500}
-  .chip input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
-  .chip span{display:inline-block;padding:8px 12px;border:1px solid var(--line);border-radius:999px;background:#0F0F10;color:var(--muted);cursor:pointer;transition:border-color .15s,color .15s,background .15s;user-select:none}
-  .chip span:hover{border-color:rgba(249,115,22,.5);color:var(--text)}
+
+  .chips{display:flex;flex-wrap:wrap;gap:7px}
+  .chip{position:relative;margin:0;font-size:13px;font-weight:400}
+  .chip input{position:absolute;opacity:0;width:1px;height:1px;min-height:0;pointer-events:none}
+  .chip span{display:inline-flex;align-items:center;gap:5px;min-height:36px;padding:7px 12px;border:1px solid var(--line-2);border-radius:999px;background:var(--field);color:var(--muted);cursor:pointer;transition:border-color .15s,color .15s,background .15s;user-select:none}
+  .chip span:hover{border-color:var(--orange-line);color:var(--text)}
   .chip input:checked+span{border-color:var(--orange);background:var(--orange-dim);color:var(--text)}
+  .chip input:checked+span::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--orange)}
   .chip input:focus-visible+span{box-shadow:0 0 0 3px var(--orange-dim);border-color:var(--orange)}
-  .chip .soon{font-size:10.5px;color:#6f6d66;margin-left:4px}
+  .chip .soon{font-style:normal;font-family:var(--f-mono);font-size:9.5px;letter-spacing:.08em;color:var(--dim);text-transform:uppercase}
+  .chips.bad span{border-color:rgba(255,138,101,.5)}
   #heard_other_wrap{margin-top:10px}
   #heard_other_wrap[hidden]{display:none}
-  .incl{background:#0F0F10;border:1px solid var(--line);border-radius:12px;padding:16px 16px 14px;margin:-6px 0 22px}
-  .incl-head{font-size:13.5px;color:var(--muted);margin-bottom:10px}
-  .incl-head b{color:var(--text)}
+
+  .incl{background:var(--field);border:1px solid var(--line);border-radius:12px;padding:15px 16px 13px;margin-bottom:18px}
+  .incl-head{font-family:var(--f-mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
   .incl ul{list-style:none;display:grid;gap:7px}
   .incl li{display:flex;gap:9px;align-items:flex-start;font-size:13.5px}
   .incl li svg{flex:none;margin-top:3px}
-  .incl-note{font-size:12px;color:#6f6d66;margin-top:11px}
-  .callsign{display:inline-block;margin-top:18px;padding:8px 14px;border:1px dashed rgba(249,115,22,.6);border-radius:8px;color:var(--orange);font-size:14px}
+  .incl-note{font-size:12px;color:var(--dim);margin-top:11px}
+  .consent{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--muted);margin:0 0 12px;cursor:pointer;font-weight:400}
+  .consent input{width:18px;height:18px;min-height:0;margin-top:1px;accent-color:var(--orange);flex:none;padding:0;cursor:pointer}
+  .consent a,.fine a,footer a{color:var(--text);text-decoration:underline;text-underline-offset:2px}
+  .consent a:hover,.fine a:hover,footer a:hover{color:var(--orange)}
+
+  .actions{display:flex;gap:10px;margin-top:20px}
+  .btn{position:relative;overflow:hidden;isolation:isolate;flex:1;font:inherit;font-family:var(--f-head);font-weight:700;font-size:16px;color:#111;background:var(--orange);border:0;border-radius:12px;padding:15px 18px;min-height:52px;cursor:pointer;display:inline-flex;justify-content:center;align-items:center;gap:10px;text-decoration:none;transition:transform .12s}
+  .btn::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--text);clip-path:inset(100% 0 0 0);transition:clip-path .45s var(--ease)}
+  .btn:not([disabled]):hover::before,.btn:focus-visible::before{clip-path:inset(0)}
+  .btn .ar{display:inline-block;transition:transform .45s var(--ease)}
+  .btn:not([disabled]):hover .ar{transform:translateX(4px)}
+  .btn:active{transform:translateY(1px)}
+  .btn[disabled]{cursor:wait;opacity:.75}
+  .btn-ghost{flex:none;font:inherit;font-size:14px;font-weight:500;color:var(--muted);background:transparent;border:1px solid var(--line-2);border-radius:12px;padding:0 18px;min-height:52px;cursor:pointer;transition:border-color .2s,color .2s}
+  .btn-ghost:hover{border-color:var(--muted);color:var(--text)}
+  .spin{width:16px;height:16px;border-radius:50%;border:2px solid rgba(17,17,17,.3);border-top-color:#111;animation:spin .7s linear infinite;display:none}
+  .btn.loading .spin{display:inline-block}
+  .btn.loading .ar{display:none}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .err{color:var(--danger);font-size:13px;margin-top:10px;min-height:1em}
+  .fine{font-size:12px;color:var(--dim);margin-top:12px;text-align:center}
+
+  .success{display:none;text-align:center;padding:26px 4px 10px}
+  .success .tick{width:64px;height:64px;border-radius:50%;background:var(--orange-dim);border:1px solid var(--orange-line);display:grid;place-items:center;margin:0 auto 18px}
+  .success h3{font-family:var(--f-head);font-size:26px;font-weight:700;letter-spacing:-.025em;margin-bottom:8px}
+  .success p{color:var(--muted);font-size:15px}
+  .callsign{display:inline-block;margin-top:18px;padding:8px 14px;border:1px dashed var(--orange-line);border-radius:8px;color:var(--orange);font-size:14px}
 
   /* sections */
-  section{padding:84px 0;border-top:1px solid var(--line)}
-  .eyebrow{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--orange);margin-bottom:14px}
-  h2{font-size:clamp(30px,4vw,46px);font-weight:900;letter-spacing:-.03em;line-height:1.05;max-width:720px}
+  section{padding:92px 0;border-top:1px solid var(--line)}
+  .eyebrow{font-family:var(--f-mono);font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--orange);margin-bottom:14px}
+  h2{font-family:var(--f-head);font-size:clamp(32px,4.2vw,50px);font-weight:700;letter-spacing:-.035em;line-height:1.02;max-width:760px}
   .intro{color:var(--muted);font-size:17px;max-width:620px;margin-top:16px}
 
-  /* problem → solution */
   .contrast{display:grid;grid-template-columns:1fr auto 1fr;gap:28px;align-items:center;margin-top:48px}
-  .pane{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:26px;min-height:250px}
-  .pane h4{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:18px}
+  .pane{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:26px;min-height:250px}
+  .pane h4{font-family:var(--f-mono);font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:18px;font-weight:500}
   .scatter{position:relative;height:170px}
-  .scatter span{position:absolute;font-size:12px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:#111;color:var(--muted);white-space:nowrap}
+  .scatter span{position:absolute;font-size:12px;padding:6px 10px;border:1px dashed var(--line-2);border-radius:8px;background:var(--bg);color:var(--dim);white-space:nowrap}
   .arrow{color:var(--orange)}
   .unified{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-  .unified span{font-size:12px;padding:10px 8px;text-align:center;border-radius:8px;background:#111;border:1px solid var(--line)}
-  .unified span.core{background:var(--orange);color:#111;font-weight:800;border-color:var(--orange)}
+  .unified span{font-size:12px;padding:11px 8px;text-align:center;border-radius:8px;background:var(--bg);border:1px solid var(--line-2)}
+  .unified span.core{background:var(--orange);color:#111;font-weight:700;border-color:var(--orange);font-family:var(--f-mono);letter-spacing:.06em}
 
-
-  /* what we solve */
   .solves{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:48px}
-  .solve{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:26px;display:flex;flex-direction:column;gap:14px;transition:border-color .2s}
-  .solve:hover{border-color:rgba(249,115,22,.5)}
-  .solve .num{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--orange);letter-spacing:.12em}
-  .solve h3{font-size:20px;font-weight:800;letter-spacing:-.015em;line-height:1.2}
+  .solve{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:26px;display:flex;flex-direction:column;gap:14px;transition:border-color .2s}
+  .solve:hover{border-color:var(--orange-line)}
+  .solve .num{font-family:var(--f-mono);font-size:11.5px;color:var(--orange);letter-spacing:.12em}
+  .solve h3{font-family:var(--f-head);font-size:21px;font-weight:600;letter-spacing:-.02em;line-height:1.2}
   .solve .pain{color:var(--muted);font-size:14.5px}
-  .solve .fix{border-top:1px dashed var(--line);padding-top:14px;font-size:14.5px}
-  .solve .fix b{display:block;font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--orange);margin-bottom:6px;font-family:"JetBrains Mono",monospace;font-weight:600}
-  .solve .src{font-size:11.5px;color:#6f6d66;margin-top:auto}
+  .solve .fix{border-top:1px dashed var(--line-2);padding-top:14px;font-size:14.5px}
+  .solve .fix b{display:block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--orange);margin-bottom:6px;font-family:var(--f-mono);font-weight:500}
+  .solve .src{font-size:11.5px;color:var(--dim);margin-top:auto}
   .solve .src a{color:#8a887f}
 
-  /* features */
   .features{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-top:48px}
-  .feat{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:22px;transition:border-color .2s,transform .2s}
-  .feat:hover{border-color:rgba(249,115,22,.5);transform:translateY(-3px)}
-  .feat .verb{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--orange);font-weight:600}
-  .feat h3{font-size:17px;font-weight:800;margin:10px 0 8px;letter-spacing:-.01em}
+  .feat{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:22px;transition:border-color .2s,transform .2s}
+  .feat:hover{border-color:var(--orange-line);transform:translateY(-3px)}
+  .feat .verb{font-family:var(--f-mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--orange)}
+  .feat h3{font-family:var(--f-head);font-size:17px;font-weight:600;margin:10px 0 8px;letter-spacing:-.015em;line-height:1.25}
   .feat p{font-size:14px;color:var(--muted)}
-  .feat .ico{width:38px;height:38px;border-radius:10px;background:var(--orange-dim);display:grid;place-items:center;margin-bottom:16px}
+  .feat .ico{width:38px;height:38px;border-radius:10px;background:var(--orange-dim);border:1px solid var(--orange-line);display:grid;place-items:center;margin-bottom:16px}
 
-  /* steps */
   .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:48px;counter-reset:s}
-  .step{padding:26px;border:1px solid var(--line);border-radius:var(--radius);background:var(--panel)}
-  .step::before{counter-increment:s;content:"0" counter(s);font-family:"JetBrains Mono",monospace;color:var(--orange);font-size:13px}
-  .step h3{font-size:18px;font-weight:800;margin:12px 0 6px}
-  .step p{color:var(--muted);font-size:14.5px}
+  .stp{padding:26px;border:1px solid var(--line);border-radius:var(--r);background:var(--panel)}
+  .stp::before{counter-increment:s;content:"0" counter(s);font-family:var(--f-mono);color:var(--orange);font-size:13px}
+  .stp h3{font-family:var(--f-head);font-size:19px;font-weight:600;margin:12px 0 6px;letter-spacing:-.015em}
+  .stp p{color:var(--muted);font-size:14.5px}
 
-  /* faq */
-  .faq{margin-top:40px;display:grid;gap:10px;max-width:780px}
-  details{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:18px 20px}
-  summary{cursor:pointer;font-weight:700;list-style:none;display:flex;justify-content:space-between;gap:16px}
+  .faq{margin-top:40px;display:grid;gap:10px;max-width:800px}
+  details{border:1px solid var(--line);border-radius:12px;background:var(--panel);transition:border-color .2s}
+  details[open]{border-color:var(--line-2)}
+  summary{cursor:pointer;font-weight:500;font-size:16px;list-style:none;display:flex;justify-content:space-between;gap:16px;padding:18px 20px}
   summary::-webkit-details-marker{display:none}
-  summary::after{content:"+";color:var(--orange);font-weight:400;font-size:20px;line-height:1}
+  summary::after{content:"+";font-family:var(--f-mono);color:var(--orange);font-size:18px;line-height:1.2}
   details[open] summary::after{content:"–"}
-  details p{color:var(--muted);margin-top:10px;font-size:15px}
-
-  /* fill-sweep buttons: an off-white fill rises from the bottom edge on hover/focus and drops back on leave */
-  #signup button,.final .btn{position:relative;overflow:hidden;isolation:isolate}
-  #signup button::before,.final .btn::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--text);
-    clip-path:inset(100% 0% 0% 0%);transition:clip-path .45s cubic-bezier(.215,.61,.355,1)}
-  #signup button:not([disabled]):hover::before,#signup button:focus-visible::before,
-  .final .btn:hover::before,.final .btn:focus-visible::before{clip-path:inset(0% 0% 0% 0%)}
-  #signup button:hover,.final .btn:hover{filter:none}
-  #signup button span,.final .btn span{display:inline-block;transition:transform .45s cubic-bezier(.215,.61,.355,1)}
-  #signup button:not([disabled]):hover span,.final .btn:hover span{transform:translateX(4px)}
-  #signup button:focus-visible,.final .btn:focus-visible{outline:2px solid var(--orange);outline-offset:3px}
+  details p{color:var(--muted);font-size:15px;padding:0 20px 18px}
 
   .final{text-align:center}
   .final h2{margin:0 auto}
-  .final .btn{display:inline-flex;margin-top:30px;width:auto;padding:16px 28px;text-decoration:none;color:#111;background:var(--orange);border-radius:12px;font-weight:800}
-  footer{border-top:1px solid var(--line);padding:30px 0;color:#6f6d66;font-size:13px}
+  .final .btn{flex:none;margin-top:30px;padding:16px 28px}
+
+  footer{border-top:1px solid var(--line);padding:30px 0 40px;color:var(--dim);font-size:13px}
   footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+  /* sticky mobile CTA (shows once the form is off-screen) */
+  .sticky{position:fixed;left:12px;right:12px;bottom:12px;z-index:20;display:none;transform:translateY(140%);transition:transform .35s var(--ease)}
+  .sticky.show{transform:none}
+  .sticky .btn{width:100%;box-shadow:0 18px 40px -10px rgba(0,0,0,.8)}
 
   .reveal{opacity:0;transform:translateY(16px);transition:opacity .7s ease,transform .7s ease}
   .reveal.in{opacity:1;transform:none}
 
-  @media (max-width:960px){
-    .hero{grid-template-columns:1fr;gap:40px;padding-top:28px}
+  @media (max-width:1024px){
+    .hero{grid-template-columns:1fr;gap:36px;padding-top:20px}
+    .hero-copy{display:contents}
+    .hero-copy > .intro-block{order:1}
+    #join{order:2}
+    .deck{order:3;margin-top:0;max-width:none}
     .features{grid-template-columns:repeat(2,1fr)}
     .features .feat:last-child{grid-column:span 2}
     .contrast{grid-template-columns:1fr}
     .contrast .arrow{transform:rotate(90deg);justify-self:center}
-    .steps{grid-template-columns:1fr}
-    .solves{grid-template-columns:1fr}
+    .steps,.solves{grid-template-columns:1fr}
+    .nav-links a:not(.nav-cta){display:none}
   }
-  @media (max-width:560px){
+  @media (max-width:640px){
+    .sticky{display:block}
     .features{grid-template-columns:1fr}.features .feat:last-child{grid-column:auto}
     .row{grid-template-columns:1fr}
-    .card{padding:24px}
-    .nav-cta{display:none}
+    .card{padding:22px}
+    .offer{font-size:30px;white-space:nowrap}
+    .card-head{flex-direction:column;align-items:flex-start;gap:2px}
+    .stepper li{font-size:9.5px;letter-spacing:.06em}
+    .nav-cta{font-size:13px;padding:8px 13px}
+    .wordmark{font-size:13.5px;letter-spacing:.14em}
+    .lede{font-size:17px}
+    h1{font-size:clamp(44px,13vw,60px)}
+    section{padding:72px 0}
+    .deck-row{grid-template-columns:30px 1fr auto}
+    .deck-row .shield{display:none}
+    footer{padding-bottom:96px}
   }
-  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation:none!important;transition:none!important}
+    .reveal{opacity:1;transform:none}
+    .scan{display:none}
+  }
 </style>
 <script type="text/javascript">
     (function(c,l,a,r,i,t,y){
@@ -237,120 +304,180 @@
 <noscript><style>#mg-hero{display:none}</style></noscript>
 
 <main>
-  <div class="wrap hero" id="join-wrap">
-    <div>
-      <span class="tag"><span class="dot"></span>Founding launch · Now open</span>
-      <h2 class="h1">Everything AI.<br><em>Together.</em></h2>
-      <p class="lede">MissionGrid isn't another AI agent. It's <strong>the command centre for the agents you already have</strong> — connect them, command them and protect them from one place. No code required.</p>
-      <ul class="perks">
-        <li><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><rect width="18" height="18" rx="5" fill="rgba(249,115,22,.15)"/><path d="m5 9.2 2.6 2.6L13 6.4" stroke="#F97316" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>2 months of the MissionGrid core platform free</b> for every founding member</span></li>
-        <li><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><rect width="18" height="18" rx="5" fill="rgba(249,115,22,.15)"/><path d="m5 9.2 2.6 2.6L13 6.4" stroke="#F97316" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Early access before the public launch</span></li>
-        <li><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><rect width="18" height="18" rx="5" fill="rgba(249,115,22,.15)"/><path d="m5 9.2 2.6 2.6L13 6.4" stroke="#F97316" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>A direct line to shape what we build next</span></li>
-      </ul>
+  <div class="wrap hero">
+    <div class="hero-copy">
+      <div class="intro-block">
+        <span class="tag"><span class="dot"></span>Founding launch · Now open</span>
+        <h1>Everything AI.<br><em>Together.</em></h1>
+        <p class="lede">MissionGrid isn't another AI agent. It's <strong>the command centre for the agents you already have</strong>: connect them, command them and protect them from one place. No code required.</p>
+        <ul class="perks">
+          <li><svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect width="18" height="18" rx="5" fill="rgba(249,115,22,.15)"/><path d="m5 9.2 2.6 2.6L13 6.4" stroke="#F97316" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>2 months of the MissionGrid core platform free</b> for every founding member</span></li>
+          <li><svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect width="18" height="18" rx="5" fill="rgba(249,115,22,.15)"/><path d="m5 9.2 2.6 2.6L13 6.4" stroke="#F97316" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Early access before the public launch</span></li>
+          <li><svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect width="18" height="18" rx="5" fill="rgba(249,115,22,.15)"/><path d="m5 9.2 2.6 2.6L13 6.4" stroke="#F97316" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>A direct line to shape what we build next</span></li>
+        </ul>
+      </div>
+
+      <div class="deck hud" aria-label="Illustrative preview of the MissionGrid command deck">
+        <div class="deck-top"><span><b>Command deck</b> · grid-01</span><span>Preview</span></div>
+        <div class="deck-rows">
+          <div class="scan" aria-hidden="true"></div>
+          <div class="deck-row">
+            <span class="bot" style="background:rgba(249,115,22,.16)"><svg viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><rect x="1" y="1" width="6" height="5" fill="#F97316"/><rect x="2" y="2" width="1" height="1" fill="#111"/><rect x="5" y="2" width="1" height="1" fill="#111"/><rect x="2" y="4" width="4" height="1" fill="#111"/><rect x="3" y="0" width="2" height="1" fill="#F97316"/></svg></span>
+            <span class="nm">Agent 01<small>PROVIDER A · YOUR KEY</small></span>
+            <span class="shield"><svg width="10" height="12" viewBox="0 0 24 28" fill="none" stroke="currentColor" stroke-width="3"><path d="M12 2 3 6v7c0 6 4 11 9 13 5-2 9-7 9-13V6l-9-4Z"/></svg>ARGOS</span>
+            <span class="st live">LIVE</span>
+          </div>
+          <div class="deck-row">
+            <span class="bot" style="background:rgba(56,189,248,.14)"><svg viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><rect x="1" y="1" width="6" height="5" fill="#38BDF8"/><rect x="2" y="2" width="1" height="2" fill="#111"/><rect x="5" y="2" width="1" height="2" fill="#111"/><rect x="1" y="6" width="1" height="1" fill="#38BDF8"/><rect x="6" y="6" width="1" height="1" fill="#38BDF8"/></svg></span>
+            <span class="nm">Custom GPT<small>PROVIDER B · YOUR KEY</small></span>
+            <span class="shield"><svg width="10" height="12" viewBox="0 0 24 28" fill="none" stroke="currentColor" stroke-width="3"><path d="M12 2 3 6v7c0 6 4 11 9 13 5-2 9-7 9-13V6l-9-4Z"/></svg>ARGOS</span>
+            <span class="st live">LIVE</span>
+          </div>
+          <div class="deck-row">
+            <span class="bot" style="background:rgba(163,230,53,.13)"><svg viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><rect x="1" y="2" width="6" height="5" fill="#A3E635"/><rect x="2" y="3" width="1" height="1" fill="#111"/><rect x="5" y="3" width="1" height="1" fill="#111"/><rect x="0" y="3" width="1" height="2" fill="#A3E635"/><rect x="7" y="3" width="1" height="2" fill="#A3E635"/></svg></span>
+            <span class="nm">Automation bot<small>WORKFLOW · YOUR KEY</small></span>
+            <span class="shield"><svg width="10" height="12" viewBox="0 0 24 28" fill="none" stroke="currentColor" stroke-width="3"><path d="M12 2 3 6v7c0 6 4 11 9 13 5-2 9-7 9-13V6l-9-4Z"/></svg>ARGOS</span>
+            <span class="st">IDLE</span>
+          </div>
+          <div class="deck-row">
+            <span class="bot" style="background:rgba(232,121,249,.13)"><svg viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><rect x="1" y="1" width="6" height="6" fill="#E879F9"/><rect x="2" y="3" width="1" height="1" fill="#111"/><rect x="5" y="3" width="1" height="1" fill="#111"/><rect x="3" y="5" width="2" height="1" fill="#111"/></svg></span>
+            <span class="nm">Your next agent<small>ANY PROVIDER</small></span>
+            <span class="shield" style="color:var(--dim)">—</span>
+            <span class="st">+ DOCK</span>
+          </div>
+        </div>
+        <div class="deck-foot"><span>CONNECT · COMMAND · DIRECT · PROTECT · MONITOR</span><span>ILLUSTRATIVE</span></div>
+      </div>
     </div>
 
-    <div class="card" id="join">
+    <div class="card hud" id="join">
       <form id="signup" novalidate>
-        <div class="offer"><b id="offerBig">2 months free</b><span id="offerSmall">founding access</span></div>
-        <p class="sub" id="offerSub">Answer 3 quick questions to help us build MissionGrid and get 2 months of the core platform free. We'll email you when your grid is ready.</p>
-        <div class="incl">
-          <p class="incl-head"><b>The core platform includes:</b></p>
-          <ul>
-            <li><svg width="14" height="14" viewBox="0 0 18 18" fill="none"><path d="m4 9.2 3.2 3.2L14 5.6" stroke="#F97316" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Universal Agent Docking: bring agents from any provider</span></li>
-            <li><svg width="14" height="14" viewBox="0 0 18 18" fill="none"><path d="m4 9.2 3.2 3.2L14 5.6" stroke="#F97316" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>One command deck to talk to every agent</span></li>
-            <li><svg width="14" height="14" viewBox="0 0 18 18" fill="none"><path d="m4 9.2 3.2 3.2L14 5.6" stroke="#F97316" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Universal Output Docking: every result in one place</span></li>
-            <li><svg width="14" height="14" viewBox="0 0 18 18" fill="none"><path d="m4 9.2 3.2 3.2L14 5.6" stroke="#F97316" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Live Operations Centre: see what every agent is doing</span></li>
-            <li><svg width="14" height="14" viewBox="0 0 18 18" fill="none"><path d="m4 9.2 3.2 3.2L14 5.6" stroke="#F97316" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Secure server-side vault for your API keys</span></li>
-          </ul>
-          <p class="incl-note">ARGOS security is an optional add-on, priced separately. AI usage runs on your own provider keys.</p>
-        </div>
+        <div class="card-head"><span class="offer">2 months free</span><span class="offer-lab">Founding access</span></div>
+        <p class="sub">Three short steps, under a minute. No card required. We'll email you when your grid is ready.</p>
 
-        <div class="row">
-          <div class="field"><label for="name">Name</label><input id="name" name="name" autocomplete="name" placeholder="Alex Rivera" required></div>
-          <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" placeholder="you@company.com" required></div>
-        </div>
-        <div class="field">
-          <label for="role">What best describes you?</label>
-          <select id="role" name="role" required>
-            <option value="" disabled selected>Choose one</option>
-            <option>No-code builder / solo creator</option>
-            <option>Business owner / team</option>
-            <option>Agency</option>
-            <option>AI developer</option>
-            <option>Other</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="agents">How many AI agents or tools do you use?</label>
-          <select id="agents" name="agents">
-            <option value="" selected>Prefer not to say</option>
-            <option>1–2</option><option>3–5</option><option>6–10</option><option>10+</option>
-          </select>
-        </div>
+        <ol class="stepper" aria-label="Sign-up progress">
+          <li class="on" data-s="1">01 · You</li>
+          <li data-s="2">02 · Questions</li>
+          <li data-s="3">03 · Confirm</li>
+        </ol>
+        <p class="hp" id="stepAnnounce" aria-live="polite"></p>
 
-        <p class="survey-head mono">Answer 3 quick questions · unlock 2 months free</p>
-        <fieldset class="field" style="border:0">
-          <legend style="font-size:13px;font-weight:600;margin-bottom:9px">Which features would you use most? <span class="opt">Pick at least one</span></legend>
-          <div class="chips">
-            <label class="chip"><input type="checkbox" name="features" value="Universal Agent Docking"><span>Agent Docking</span></label>
-            <label class="chip"><input type="checkbox" name="features" value="Central Communication"><span>One command deck</span></label>
-            <label class="chip"><input type="checkbox" name="features" value="Universal Output Docking"><span>Outputs in one place</span></label>
-            <label class="chip"><input type="checkbox" name="features" value="ARGOS Security"><span>ARGOS security</span></label>
-            <label class="chip"><input type="checkbox" name="features" value="Live Operations Centre"><span>Live monitoring</span></label>
-            <label class="chip"><input type="checkbox" name="features" value="Agent Benchmarking"><span>Agent benchmarking<i class="soon">soon</i></span></label>
-            <label class="chip"><input type="checkbox" name="features" value="Smart Delegation"><span>Auto task delegation<i class="soon">soon</i></span></label>
-            <label class="chip"><input type="checkbox" name="features" value="Local AI models"><span>Local AI models<i class="soon">soon</i></span></label>
-            <label class="chip"><input type="checkbox" name="features" value="Team workspace"><span>Team workspace<i class="soon">soon</i></span></label>
-            <label class="chip"><input type="checkbox" name="features" value="Agent Marketplace"><span>Agent marketplace<i class="soon">soon</i></span></label>
+        <!-- STEP 1 -->
+        <div class="step active" data-step="1">
+          <p class="step-title">Who's claiming this spot?</p>
+          <div class="row">
+            <div class="field"><label for="name">Name</label><input id="name" name="name" autocomplete="name" placeholder="Alex Rivera" required aria-describedby="name_e"><p class="ferr" id="name_e">Please enter your name.</p></div>
+            <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" inputmode="email" autocomplete="email" placeholder="you@company.com" required aria-describedby="email_e"><p class="ferr" id="email_e">Please enter a valid email.</p></div>
           </div>
-        </fieldset>
-        <div class="field">
-          <label for="wish">Anything else you'd want it to do? <span class="opt">Optional</span></label>
-          <input id="wish" name="wish" maxlength="280" placeholder="e.g. connect my n8n workflows">
-        </div>
-        <div class="field">
-          <label for="pay">What would you pay per month for these features?</label>
-          <select id="pay" name="pay" required>
-            <option value="" disabled selected>Choose a range (USD)</option>
-            <option>$23–$30</option>
-            <option>$30–$40</option>
-            <option>$40–$50</option>
-            <option>$50–$75</option>
-            <option>$75–$100</option>
-            <option>$100+</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="heard">How did you hear about us?</label>
-          <select id="heard" name="heard" required>
-            <option value="" disabled selected>Choose one</option>
-            <option>TikTok</option>
-            <option>Instagram</option>
-            <option>Facebook</option>
-            <option>YouTube</option>
-            <option>LinkedIn</option>
-            <option>X (Twitter)</option>
-            <option>Reddit</option>
-            <option>Google search</option>
-            <option>Email from us</option>
-            <option>Friend or colleague</option>
-            <option>Other</option>
-          </select>
-          <div id="heard_other_wrap" hidden><input id="heard_other" name="heard_other" maxlength="120" placeholder="Tell us where" aria-label="Where did you hear about us?"></div>
+          <div class="field">
+            <label for="role">What best describes you?</label>
+            <select id="role" name="role" required aria-describedby="role_e">
+              <option value="" disabled selected>Choose one</option>
+              <option>No-code builder / solo creator</option>
+              <option>Business owner / team</option>
+              <option>Agency</option>
+              <option>AI developer</option>
+              <option>Other</option>
+            </select>
+            <p class="ferr" id="role_e">Please choose what best describes you.</p>
+          </div>
+          <div class="field">
+            <label for="agents">How many AI agents or tools do you use? <span class="opt">Optional</span></label>
+            <select id="agents" name="agents">
+              <option value="" selected>Prefer not to say</option>
+              <option>1–2</option><option>3–5</option><option>6–10</option><option>10+</option>
+            </select>
+          </div>
+          <div class="actions"><button type="button" class="btn" data-next>Continue <span class="ar" aria-hidden="true">→</span></button></div>
         </div>
 
-        <div class="hp" aria-hidden="true"><label for="company_site">Leave blank</label><input id="company_site" name="company_site" tabindex="-1" autocomplete="off"></div>
-        <label class="consent"><input type="checkbox" id="agree" name="agree" required> <span>I'm 18+ and agree to the <a href="terms.html" target="_blank" rel="noopener">Founding Access Terms</a> and <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.</span></label>
-        <label class="consent"><input type="checkbox" id="consent" name="consent" required> <span>Email me my founding access and launch updates about MissionGrid. Unsubscribe anytime.</span></label>
-        <button type="submit" id="submit">Join the founding launch <span aria-hidden="true">→</span></button>
-        <div class="err" id="err" role="alert"></div>
+        <!-- STEP 2 -->
+        <div class="step" data-step="2">
+          <p class="step-title">Help us build it. Unlock 2 months free.</p>
+          <fieldset class="field">
+            <legend class="legend">Which features would you use most? <span class="opt">Pick at least one</span></legend>
+            <div class="chips" id="chips" aria-describedby="features_e">
+              <label class="chip"><input type="checkbox" name="features" value="Universal Agent Docking"><span>Agent Docking</span></label>
+              <label class="chip"><input type="checkbox" name="features" value="Central Communication"><span>One command deck</span></label>
+              <label class="chip"><input type="checkbox" name="features" value="Universal Output Docking"><span>Outputs in one place</span></label>
+              <label class="chip"><input type="checkbox" name="features" value="ARGOS Security"><span>ARGOS security</span></label>
+              <label class="chip"><input type="checkbox" name="features" value="Live Operations Centre"><span>Live monitoring</span></label>
+              <label class="chip"><input type="checkbox" name="features" value="Agent Benchmarking"><span>Agent benchmarking <i class="soon">soon</i></span></label>
+              <label class="chip"><input type="checkbox" name="features" value="Smart Delegation"><span>Auto task delegation <i class="soon">soon</i></span></label>
+              <label class="chip"><input type="checkbox" name="features" value="Local AI models"><span>Local AI models <i class="soon">soon</i></span></label>
+              <label class="chip"><input type="checkbox" name="features" value="Team workspace"><span>Team workspace <i class="soon">soon</i></span></label>
+              <label class="chip"><input type="checkbox" name="features" value="Agent Marketplace"><span>Agent marketplace <i class="soon">soon</i></span></label>
+            </div>
+            <p class="ferr" id="features_e">Pick at least one feature to unlock your 2 months free.</p>
+          </fieldset>
+          <div class="field">
+            <label for="wish">Anything else you'd want it to do? <span class="opt">Optional</span></label>
+            <input id="wish" name="wish" maxlength="280" placeholder="e.g. connect my n8n workflows">
+          </div>
+          <div class="field">
+            <label for="pay">What would you pay per month for these features?</label>
+            <select id="pay" name="pay" required aria-describedby="pay_e">
+              <option value="" disabled selected>Choose a range (USD)</option>
+              <option>$23–$30</option>
+              <option>$30–$40</option>
+              <option>$40–$50</option>
+              <option>$50–$75</option>
+              <option>$75–$100</option>
+              <option>$100+</option>
+            </select>
+            <p class="ferr" id="pay_e">Please choose what you would pay per month.</p>
+          </div>
+          <div class="field">
+            <label for="heard">How did you hear about us?</label>
+            <select id="heard" name="heard" required aria-describedby="heard_e">
+              <option value="" disabled selected>Choose one</option>
+              <option>TikTok</option>
+              <option>Instagram</option>
+              <option>Facebook</option>
+              <option>YouTube</option>
+              <option>LinkedIn</option>
+              <option>X (Twitter)</option>
+              <option>Reddit</option>
+              <option>Google search</option>
+              <option>Email from us</option>
+              <option>Friend or colleague</option>
+              <option>Other</option>
+            </select>
+            <p class="ferr" id="heard_e">Please tell us how you heard about us.</p>
+            <div id="heard_other_wrap" hidden><input id="heard_other" name="heard_other" maxlength="120" placeholder="Tell us where" aria-label="Where did you hear about us?"></div>
+          </div>
+          <div class="actions"><button type="button" class="btn-ghost" data-back>Back</button><button type="button" class="btn" data-next>Continue <span class="ar" aria-hidden="true">→</span></button></div>
+        </div>
+
+        <!-- STEP 3 -->
+        <div class="step" data-step="3">
+          <p class="step-title">Lock in your founding spot.</p>
+          <div class="incl">
+            <p class="incl-head">The core platform includes</p>
+            <ul>
+              <li><svg width="14" height="14" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="m4 9.2 3.2 3.2L14 5.6" stroke="#F97316" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Universal Agent Docking: bring agents from any provider</span></li>
+              <li><svg width="14" height="14" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="m4 9.2 3.2 3.2L14 5.6" stroke="#F97316" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>One command deck to talk to every agent</span></li>
+              <li><svg width="14" height="14" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="m4 9.2 3.2 3.2L14 5.6" stroke="#F97316" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Universal Output Docking: every result in one place</span></li>
+              <li><svg width="14" height="14" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="m4 9.2 3.2 3.2L14 5.6" stroke="#F97316" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Live Operations Centre: see what every agent is doing</span></li>
+              <li><svg width="14" height="14" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="m4 9.2 3.2 3.2L14 5.6" stroke="#F97316" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Secure server-side vault for your API keys</span></li>
+            </ul>
+            <p class="incl-note">ARGOS security is an optional add-on, priced separately. AI usage runs on your own provider keys.</p>
+          </div>
+          <div class="hp" aria-hidden="true"><label for="company_site">Leave blank</label><input id="company_site" name="company_site" tabindex="-1" autocomplete="off"></div>
+          <label class="consent"><input type="checkbox" id="agree" name="agree" required aria-describedby="agree_e"> <span>I'm 18+ and agree to the <a href="terms.html" target="_blank" rel="noopener">Founding Access Terms</a> and <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.</span></label>
+          <p class="ferr" id="agree_e" style="margin:-6px 0 12px">Please agree to the Founding Access Terms and Privacy Policy to join.</p>
+          <label class="consent"><input type="checkbox" id="consent" name="consent" required aria-describedby="consent_e"> <span>Email me my founding access and launch updates about MissionGrid. Unsubscribe anytime.</span></label>
+          <p class="ferr" id="consent_e" style="margin:-6px 0 12px">Please tick the box so we can email your launch access.</p>
+          <div class="actions"><button type="button" class="btn-ghost" data-back>Back</button><button type="submit" class="btn" id="submit"><span class="lbl">Join the founding launch</span><span class="spin" aria-hidden="true"></span><span class="ar" aria-hidden="true">→</span></button></div>
+          <div class="err" id="err" role="alert"></div>
+        </div>
         <p class="fine">You bring your own AI provider keys. We never sell your data. <a href="privacy.html">Privacy</a></p>
       </form>
 
-      <div class="success" id="success" aria-live="polite">
-        <div class="tick"><svg width="28" height="28" viewBox="0 0 24 24" fill="none"><path d="m5 12.5 4.5 4.5L19 7.5" stroke="#F97316" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="success" id="success" aria-live="polite" tabindex="-1">
+        <div class="tick"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" stroke="#F97316" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
         <h3>You're on the grid.</h3>
-        <p id="successMsg">Your founding spot is locked in: 2 months of the MissionGrid core platform, free. Watch your inbox for launch access.</p>
+        <p>Your founding spot is locked in: 2 months of the MissionGrid core platform, free. Watch your inbox for launch access.</p>
         <span class="callsign mono" id="callsign">FOUNDER · MG-0000</span>
       </div>
     </div>
@@ -358,7 +485,7 @@
 
   <section class="reveal">
     <div class="wrap">
-      <p class="eyebrow mono">// the problem</p>
+      <p class="eyebrow">// the problem</p>
       <h2>Stop collecting AI tools. Start commanding them.</h2>
       <p class="intro">Your agents live on different platforms, with different logins, different outputs and no shared view. MissionGrid brings everything that's scattered, together.</p>
       <div class="contrast">
@@ -373,8 +500,8 @@
             <span style="left:56%;top:82%">No visibility</span>
           </div>
         </div>
-        <div class="arrow"><svg width="40" height="24" viewBox="0 0 40 24" fill="none"><path d="M2 12h34m0 0-9-9m9 9-9 9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-        <div class="pane">
+        <div class="arrow" aria-hidden="true"><svg width="40" height="24" viewBox="0 0 40 24" fill="none"><path d="M2 12h34m0 0-9-9m9 9-9 9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="pane hud">
           <h4>With MissionGrid</h4>
           <div class="unified">
             <span>Agent A</span><span>Agent B</span><span>Agent C</span>
@@ -388,7 +515,7 @@
 
   <section class="reveal" id="solves">
     <div class="wrap">
-      <p class="eyebrow mono">// what we solve</p>
+      <p class="eyebrow">// what we solve</p>
       <h2>Four problems every AI team hits. One grid that fixes them.</h2>
       <p class="intro">Running more than a couple of AI agents gets messy fast. Here's what MissionGrid takes off your plate.</p>
       <div class="solves">
@@ -423,29 +550,29 @@
 
   <section class="reveal" id="platform">
     <div class="wrap">
-      <p class="eyebrow mono">// the foundation</p>
+      <p class="eyebrow">// the foundation</p>
       <h2>Five things. Done properly.</h2>
-      <p class="intro">MissionGrid launches on five core capabilities — built so anyone can run a team of AI agents without writing code.</p>
+      <p class="intro">MissionGrid launches on five core capabilities, built so anyone can run a team of AI agents without writing code.</p>
       <div class="features">
         <div class="feat">
-          <div class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F97316" stroke-width="2" stroke-linecap="round"><path d="M9 7H6a5 5 0 0 0 0 10h3M15 7h3a5 5 0 0 1 0 10h-3M8 12h8"/></svg></div>
-          <span class="verb mono">Connect</span><h3>Universal Agent Docking</h3><p>Dock agents from different AI providers into one workspace with your own API keys.</p>
+          <div class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F97316" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 7H6a5 5 0 0 0 0 10h3M15 7h3a5 5 0 0 1 0 10h-3M8 12h8"/></svg></div>
+          <span class="verb">Connect</span><h3>Universal Agent Docking</h3><p>Dock agents from different AI providers into one workspace with your own API keys.</p>
         </div>
         <div class="feat">
-          <div class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F97316" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17l6-6-6-6M12 19h8"/></svg></div>
-          <span class="verb mono">Command</span><h3>Central Communication</h3><p>Talk to every agent from a single command deck instead of a dozen tabs.</p>
+          <div class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F97316" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17l6-6-6-6M12 19h8"/></svg></div>
+          <span class="verb">Command</span><h3>Central Communication</h3><p>Talk to every agent from a single command deck instead of a dozen tabs.</p>
         </div>
         <div class="feat">
-          <div class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F97316" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></div>
-          <span class="verb mono">Direct</span><h3>Universal Output Docking</h3><p>Send every agent's results to one place, so nothing gets lost across platforms.</p>
+          <div class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F97316" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></div>
+          <span class="verb">Direct</span><h3>Universal Output Docking</h3><p>Send every agent's results to one place, so nothing gets lost across platforms.</p>
         </div>
         <div class="feat" id="argos">
-          <div class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F97316" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6l-8-3Z"/></svg></div>
-          <span class="verb mono">Protect</span><h3>ARGOS Security</h3><p>An integrated security layer that watches over your agents and keeps credentials out of reach.</p>
+          <div class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F97316" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6l-8-3Z"/></svg></div>
+          <span class="verb">Protect</span><h3>ARGOS Security</h3><p>An integrated security layer that watches over your agents and keeps credentials out of reach.</p>
         </div>
         <div class="feat">
-          <div class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F97316" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg></div>
-          <span class="verb mono">Monitor</span><h3>Live Operations Centre</h3><p>See what every agent is doing, in real time, from one dashboard.</p>
+          <div class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F97316" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg></div>
+          <span class="verb">Monitor</span><h3>Live Operations Centre</h3><p>See what every agent is doing, in real time, from one dashboard.</p>
         </div>
       </div>
     </div>
@@ -453,22 +580,22 @@
 
   <section class="reveal">
     <div class="wrap">
-      <p class="eyebrow mono">// founding access</p>
+      <p class="eyebrow">// founding access</p>
       <h2>How the founding launch works.</h2>
       <div class="steps">
-        <div class="step"><h3>Claim your spot</h3><p>Sign up above and answer 3 quick questions to unlock 2 months free. It takes under a minute and there's no card required.</p></div>
-        <div class="step"><h3>Get launch access</h3><p>We'll email founding members first when MissionGrid opens.</p></div>
-        <div class="step"><h3>Run free for 2 months</h3><p>Your founding account includes 2 months of the MissionGrid core platform free, starting when your account is activated.</p></div>
+        <div class="stp"><h3>Claim your spot</h3><p>Sign up above and answer 3 quick questions to unlock 2 months free. It takes under a minute and there's no card required.</p></div>
+        <div class="stp"><h3>Get launch access</h3><p>We'll email founding members first when MissionGrid opens.</p></div>
+        <div class="stp"><h3>Run free for 2 months</h3><p>Your founding account includes 2 months of the MissionGrid core platform free, starting when your account is activated.</p></div>
       </div>
     </div>
   </section>
 
   <section class="reveal" id="faq">
     <div class="wrap">
-      <p class="eyebrow mono">// questions</p>
+      <p class="eyebrow">// questions</p>
       <h2>Good to know.</h2>
       <div class="faq">
-        <details><summary>Do I need to know how to code?</summary><p>No. MissionGrid is built for no-code users — connecting and managing agents is point-and-click.</p></details>
+        <details><summary>Do I need to know how to code?</summary><p>No. MissionGrid is built for no-code users. Connecting and managing agents is point-and-click.</p></details>
         <details><summary>What do the 2 free months include?</summary><p>The MissionGrid core platform: Universal Agent Docking, Central Communication, Universal Output Docking and the Live Operations Centre. ARGOS security and future add-ons are priced separately, and you'll see the price before you choose them. AI provider usage isn't included: you connect your own API keys and pay providers directly.</p></details>
         <details><summary>What happens after the 2 months?</summary><p>We'll tell you the price of continuing before your free period ends, and you're only charged if you choose a paid plan.</p></details>
         <details><summary>Is MissionGrid another AI model?</summary><p>No. MissionGrid doesn't replace the AI platforms you use. It removes the fragmentation between them, giving you one place to connect, command and protect your agents.</p></details>
@@ -481,10 +608,12 @@
   <section class="final reveal">
     <div class="wrap">
       <h2>Your AI. Your agents. Your rules.<br><span style="color:var(--orange)">One grid.</span></h2>
-      <a class="btn" href="#join">Claim founding access <span aria-hidden="true">→</span></a>
+      <a class="btn" href="#join">Claim founding access <span class="ar" aria-hidden="true">→</span></a>
     </div>
   </section>
 </main>
+
+<div class="sticky" id="sticky" aria-hidden="true"><a class="btn" href="#join" tabindex="-1">Claim 2 months free <span class="ar" aria-hidden="true">→</span></a></div>
 
 <footer>
   <div class="wrap">
@@ -502,6 +631,26 @@
     document.querySelectorAll('.reveal').forEach(el => io.observe(el));
   }catch(_){ document.querySelectorAll('.reveal').forEach(el => el.classList.add('in')); }
 
+  // Sticky mobile CTA: visible only while the form card is off-screen and not yet submitted
+  const sticky = document.getElementById('sticky');
+  const joinCard = document.getElementById('join');
+  let done = false;
+  try{
+    new IntersectionObserver(([e]) => {
+      const show = !e.isIntersecting && e.boundingClientRect.bottom < 0 && !done; // only once scrolled past the form
+      sticky.classList.toggle('show', show);
+      sticky.setAttribute('aria-hidden', String(!show));
+      sticky.querySelector('a').tabIndex = show ? 0 : -1;
+    }, {threshold:0}).observe(joinCard);
+  }catch(_){}
+
+  const form = document.getElementById('signup');
+  const err = document.getElementById('err');
+  const btn = document.getElementById('submit');
+  const steps = [...form.querySelectorAll('.step')];
+  const marks = [...form.querySelectorAll('.stepper li')];
+  const announce = document.getElementById('stepAnnounce');
+  let cur = 1;
 
   const heardSel = document.getElementById('heard');
   heardSel.addEventListener('change', () => {
@@ -510,32 +659,84 @@
     if (other) document.getElementById('heard_other').focus();
   });
 
-  const form = document.getElementById('signup');
-  const err = document.getElementById('err');
-  const btn = document.getElementById('submit');
+  // Field-level errors: values are never cleared; only the failing fields are marked
+  function mark(id, bad){
+    const el = document.getElementById(id), e = document.getElementById(id + '_e');
+    if (el && el.type !== 'checkbox') el.setAttribute('aria-invalid', bad ? 'true' : 'false');
+    if (e) e.classList.toggle('show', bad);
+    return bad;
+  }
+  function checkStep(n){
+    const fd = new FormData(form), bad = [];
+    if (n === 1){
+      if (mark('name', (fd.get('name')||'').trim().length < 2)) bad.push('name');
+      if (mark('email', !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test((fd.get('email')||'').trim()))) bad.push('email');
+      if (mark('role', !fd.get('role'))) bad.push('role');
+    } else if (n === 2){
+      const none = !fd.getAll('features').length;
+      document.getElementById('features_e').classList.toggle('show', none);
+      document.getElementById('chips').classList.toggle('bad', none);
+      if (none) bad.push('chips');
+      if (mark('pay', !fd.get('pay'))) bad.push('pay');
+      if (mark('heard', !fd.get('heard'))) bad.push('heard');
+    } else {
+      if (mark('agree', !document.getElementById('agree').checked)) bad.push('agree');
+      if (mark('consent', !document.getElementById('consent').checked)) bad.push('consent');
+    }
+    if (bad.length){
+      const first = bad[0] === 'chips' ? form.querySelector('#chips input') : document.getElementById(bad[0]);
+      first && first.focus();
+    }
+    return !bad.length;
+  }
+  // Clear a field's error as soon as it's fixed
+  form.addEventListener('input', e => { const t = e.target; if (t.id && document.getElementById(t.id + '_e')) { if (t.type === 'checkbox' ? t.checked : t.value) mark(t.id, false); } });
+  form.addEventListener('change', e => {
+    const t = e.target;
+    if (t.name === 'features' && new FormData(form).getAll('features').length){ document.getElementById('features_e').classList.remove('show'); document.getElementById('chips').classList.remove('bad'); }
+    if (t.id && document.getElementById(t.id + '_e') && (t.type === 'checkbox' ? t.checked : t.value)) mark(t.id, false);
+  });
+
+  function go(n){
+    cur = n;
+    steps.forEach(s => s.classList.toggle('active', +s.dataset.step === n));
+    marks.forEach(m => { const s = +m.dataset.s; m.classList.toggle('on', s === n); m.classList.toggle('done', s < n); if (s === n) m.setAttribute('aria-current','step'); else m.removeAttribute('aria-current'); });
+    announce.textContent = 'Step ' + n + ' of 3';
+    const active = steps[n-1];
+    const f = active.querySelector('input:not([type=checkbox]):not([tabindex="-1"]),select,input[type=checkbox]');
+    if (f) f.focus({preventScroll:true});
+    const top = joinCard.getBoundingClientRect().top;
+    if (top < 0) joinCard.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block:'start'});
+    if (window.clarity) try{ clarity('event', 'signup_step_' + n); }catch(_){}
+  }
+  form.querySelectorAll('[data-next]').forEach(b => b.addEventListener('click', () => { if (checkStep(cur)) go(cur + 1); }));
+  form.querySelectorAll('[data-back]').forEach(b => b.addEventListener('click', () => go(cur - 1)));
+  // Enter on steps 1–2 advances instead of submitting
+  form.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && cur < 3 && e.target.tagName === 'INPUT' && e.target.type !== 'checkbox'){ e.preventDefault(); if (checkStep(cur)) go(cur + 1); }
+  });
 
   function params(){
     const q = new URLSearchParams(location.search);
     return { utm_source:q.get('utm_source')||'', utm_medium:q.get('utm_medium')||'', utm_campaign:q.get('utm_campaign')||'', ref:q.get('ref')||'' };
   }
 
+  let inFlight = false;
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
+    if (inFlight) return;
     err.textContent = '';
-    const d = Object.fromEntries(new FormData(form).entries());
+    const fd = new FormData(form);
+    const d = Object.fromEntries(fd.entries());
     if (d.company_site) return; // bot
-    if (!d.name || d.name.trim().length < 2) { err.textContent = 'Please enter your name.'; return; }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(d.email || '')) { err.textContent = 'Please enter a valid email.'; return; }
-    if (!d.role) { err.textContent = 'Please choose what best describes you.'; return; }
-    if (!new FormData(form).getAll('features').length) { err.textContent = 'Pick at least one feature to unlock your 2 months free.'; return; }
-    if (!d.pay) { err.textContent = 'Please choose what you would pay per month.'; return; }
-    if (!d.heard) { err.textContent = 'Please tell us how you heard about us.'; return; }
-    const features = new FormData(form).getAll('features').join(', ');
-    const heard = d.heard === 'Other' && (d.heard_other || '').trim() ? 'Other: ' + d.heard_other.trim() : d.heard;
-    if (!document.getElementById('agree').checked) { err.textContent = 'Please agree to the Founding Access Terms and Privacy Policy to join.'; return; }
-    if (!document.getElementById('consent').checked) { err.textContent = 'Please tick the box so we can email your launch access.'; return; }
+    // Re-check every step; jump back to the first one that needs a fix
+    for (const n of [1,2,3]){ if (!checkStep(n)){ if (n !== cur) { go(n); checkStep(n); } return; } }
 
-    btn.disabled = true; btn.firstChild.textContent = 'Locking in your spot… ';
+    const features = fd.getAll('features').join(', ');
+    const heard = d.heard === 'Other' && (d.heard_other || '').trim() ? 'Other: ' + d.heard_other.trim() : d.heard;
+
+    inFlight = true; btn.disabled = true; btn.classList.add('loading');
+    btn.querySelector('.lbl').textContent = 'Locking in your spot…';
     const payload = { name:d.name.trim(), email:d.email.trim().toLowerCase(), role:d.role, agents:d.agents||'',
                       features, wish:(d.wish||'').trim(), pay:d.pay, heard, ...params(),
                       page:location.href, ts:new Date().toISOString(),
@@ -566,11 +767,16 @@
       }
       const n = Math.abs([...payload.email].reduce((h,c) => (h*31 + c.charCodeAt(0))|0, 7)) % 9000 + 1000;
       document.getElementById('callsign').textContent = 'FOUNDER · MG-' + n;
+      done = true; sticky.classList.remove('show');
       form.style.display = 'none';
-      document.getElementById('success').style.display = 'block';
+      const ok = document.getElementById('success');
+      ok.style.display = 'block'; ok.focus({preventScroll:true});
+      if (window.clarity) try{ clarity('event', 'signup_complete'); }catch(_){}
     } catch (ex) {
-      err.textContent = 'Something went wrong. Please try again in a moment.';
-      btn.disabled = false; btn.firstChild.textContent = 'Join the founding launch ';
+      err.textContent = 'Something went wrong. Your answers are still here, so please try again in a moment.';
+      btn.disabled = false; btn.classList.remove('loading');
+      btn.querySelector('.lbl').textContent = 'Join the founding launch';
+      inFlight = false;
     }
   });
 </script>
