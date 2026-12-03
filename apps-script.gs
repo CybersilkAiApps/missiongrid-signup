@@ -5,7 +5,8 @@
  */
 const SHEET_NAME = 'Signups';
 const NOTIFY_EMAIL = 'hello@cybersilk.online'; // set to '' to turn off email alerts
-const HEADERS = ['Timestamp', 'Name', 'Email', 'Role', 'Agents', 'UTM Source', 'UTM Medium', 'UTM Campaign', 'Ref', 'Page', 'Tier'];
+const HEADERS = ['Timestamp', 'Name', 'Email', 'Role', 'Agents', 'UTM Source', 'UTM Medium', 'UTM Campaign', 'Ref', 'Page', 'Tier',
+                 'Features wanted', 'Other wishes', 'Would pay /mo (USD)', 'Heard from'];
 
 function doPost(e) {
   const lock = LockService.getScriptLock();
@@ -26,19 +27,24 @@ function doPost(e) {
       if (emails.includes(email)) return out({ ok: true, duplicate: true });
     }
 
-    if (sh.getRange(1, 11).getValue() !== 'Tier') sh.getRange(1, 11).setValue('Tier');
+    // Make sure every header exists (adds the new survey columns to an existing sheet)
+    HEADERS.forEach((h, i) => { if (sh.getRange(1, i + 1).getValue() !== h) sh.getRange(1, i + 1).setValue(h); });
     const founderNo = sh.getLastRow(); // header is row 1, so this is the new sign-up's number
     const tier = '2 months free';
     const clip = v => String(v || '').slice(0, 300);
     sh.appendRow([new Date(), clip(d.name), email, clip(d.role), clip(d.agents),
-                  clip(d.utm_source), clip(d.utm_medium), clip(d.utm_campaign), clip(d.ref), clip(d.page), tier]);
+                  clip(d.utm_source), clip(d.utm_medium), clip(d.utm_campaign), clip(d.ref), clip(d.page), tier,
+                  clip(d.features), clip(d.wish), clip(d.pay), clip(d.heard)]);
     if (NOTIFY_EMAIL) {
       const src = [d.utm_source, d.utm_medium, d.utm_campaign, d.ref].filter(Boolean).join(' / ') || 'direct';
       MailApp.sendEmail({
         to: NOTIFY_EMAIL, replyTo: email,
         subject: 'New MissionGrid founder #' + founderNo + ' (' + tier + '): ' + clip(d.name),
         body: 'Name: ' + clip(d.name) + '\nEmail: ' + email + '\nRole: ' + clip(d.role) +
-              '\nAgents used: ' + (clip(d.agents) || '-') + '\nSource: ' + src +
+              '\nAgents used: ' + (clip(d.agents) || '-') +
+              '\nFeatures wanted: ' + (clip(d.features) || '-') + '\nOther wishes: ' + (clip(d.wish) || '-') +
+              '\nWould pay /mo: ' + (clip(d.pay) || '-') + '\nHeard from: ' + (clip(d.heard) || '-') +
+              '\nSource: ' + src +
               '\nTier: ' + tier + '\nTotal sign-ups: ' + (sh.getLastRow() - 1) + '\n\nSheet: ' + ss.getUrl()
       });
     }
