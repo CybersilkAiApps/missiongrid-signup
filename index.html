@@ -252,9 +252,9 @@
     <div class="card" id="join">
       <form id="signup" novalidate>
         <div class="offer"><b id="offerBig">2 months free</b><span id="offerSmall">founding access</span></div>
-        <p class="sub" id="offerSub">Answer 2 quick questions to help us build MissionGrid and get 2 months of the core platform free. We'll email you when your grid is ready.</p>
+        <p class="sub" id="offerSub">Answer 3 quick questions to help us build MissionGrid and get 2 months of the core platform free. We'll email you when your grid is ready.</p>
         <div class="incl">
-          <p class="incl-head"><b>Then US$23/mo.</b> Here's what you get:</p>
+          <p class="incl-head"><b>The core platform includes:</b></p>
           <ul>
             <li><svg width="14" height="14" viewBox="0 0 18 18" fill="none"><path d="m4 9.2 3.2 3.2L14 5.6" stroke="#F97316" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Universal Agent Docking: bring agents from any provider</span></li>
             <li><svg width="14" height="14" viewBox="0 0 18 18" fill="none"><path d="m4 9.2 3.2 3.2L14 5.6" stroke="#F97316" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>One command deck to talk to every agent</span></li>
@@ -288,7 +288,7 @@
           </select>
         </div>
 
-        <p class="survey-head mono">Answer 2 quick questions · unlock 2 months free</p>
+        <p class="survey-head mono">Answer 3 quick questions · unlock 2 months free</p>
         <fieldset class="field" style="border:0">
           <legend style="font-size:13px;font-weight:600;margin-bottom:9px">Which features would you use most? <span class="opt">Pick at least one</span></legend>
           <div class="chips">
@@ -307,6 +307,18 @@
         <div class="field">
           <label for="wish">Anything else you'd want it to do? <span class="opt">Optional</span></label>
           <input id="wish" name="wish" maxlength="280" placeholder="e.g. connect my n8n workflows">
+        </div>
+        <div class="field">
+          <label for="pay">What would you pay per month for these features?</label>
+          <select id="pay" name="pay" required>
+            <option value="" disabled selected>Choose a range (USD)</option>
+            <option>$23–$30</option>
+            <option>$30–$40</option>
+            <option>$40–$50</option>
+            <option>$50–$75</option>
+            <option>$75–$100</option>
+            <option>$100+</option>
+          </select>
         </div>
         <div class="field">
           <label for="heard">How did you hear about us?</label>
@@ -444,7 +456,7 @@
       <p class="eyebrow mono">// founding access</p>
       <h2>How the founding launch works.</h2>
       <div class="steps">
-        <div class="step"><h3>Claim your spot</h3><p>Sign up above and answer 2 quick questions to unlock 2 months free. It takes under a minute and there's no card required.</p></div>
+        <div class="step"><h3>Claim your spot</h3><p>Sign up above and answer 3 quick questions to unlock 2 months free. It takes under a minute and there's no card required.</p></div>
         <div class="step"><h3>Get launch access</h3><p>We'll email founding members first when MissionGrid opens.</p></div>
         <div class="step"><h3>Run free for 2 months</h3><p>Your founding account includes 2 months of the MissionGrid core platform free, starting when your account is activated.</p></div>
       </div>
@@ -458,7 +470,7 @@
       <div class="faq">
         <details><summary>Do I need to know how to code?</summary><p>No. MissionGrid is built for no-code users — connecting and managing agents is point-and-click.</p></details>
         <details><summary>What do the 2 free months include?</summary><p>The MissionGrid core platform: Universal Agent Docking, Central Communication, Universal Output Docking and the Live Operations Centre. ARGOS security and future add-ons are priced separately, and you'll see the price before you choose them. AI provider usage isn't included: you connect your own API keys and pay providers directly.</p></details>
-        <details><summary>What happens after the 2 months?</summary><p>The core platform is US$23 a month. We'll remind you before your free period ends, and you're only charged if you choose to continue.</p></details>
+        <details><summary>What happens after the 2 months?</summary><p>We'll tell you the price of continuing before your free period ends, and you're only charged if you choose a paid plan.</p></details>
         <details><summary>Is MissionGrid another AI model?</summary><p>No. MissionGrid doesn't replace the AI platforms you use. It removes the fragmentation between them, giving you one place to connect, command and protect your agents.</p></details>
         <details><summary>What is ARGOS?</summary><p>ARGOS is MissionGrid's integrated security layer, built to observe and protect the agents you run on the grid.</p></details>
         <details><summary>When does it launch?</summary><p>Founding members hear first. Sign up and we'll email you as soon as your access is ready.</p></details>
@@ -516,6 +528,7 @@
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(d.email || '')) { err.textContent = 'Please enter a valid email.'; return; }
     if (!d.role) { err.textContent = 'Please choose what best describes you.'; return; }
     if (!new FormData(form).getAll('features').length) { err.textContent = 'Pick at least one feature to unlock your 2 months free.'; return; }
+    if (!d.pay) { err.textContent = 'Please choose what you would pay per month.'; return; }
     if (!d.heard) { err.textContent = 'Please tell us how you heard about us.'; return; }
     const features = new FormData(form).getAll('features').join(', ');
     const heard = d.heard === 'Other' && (d.heard_other || '').trim() ? 'Other: ' + d.heard_other.trim() : d.heard;
@@ -524,7 +537,7 @@
 
     btn.disabled = true; btn.firstChild.textContent = 'Locking in your spot… ';
     const payload = { name:d.name.trim(), email:d.email.trim().toLowerCase(), role:d.role, agents:d.agents||'',
-                      features, wish:(d.wish||'').trim(), heard, ...params(),
+                      features, wish:(d.wish||'').trim(), pay:d.pay, heard, ...params(),
                       page:location.href, ts:new Date().toISOString(),
                       terms_accepted:'yes', terms_version:'2026-12-03.3', marketing_consent:'yes' };
 
@@ -541,7 +554,7 @@
             Name: payload.name, Email: payload.email, Role: payload.role,
             'Agents used': payload.agents || '—',
             Features: payload.features || '—', 'Other wishes': payload.wish || '—',
-            'Heard from': payload.heard,
+            'Would pay /mo': payload.pay, 'Heard from': payload.heard,
             Source: [payload.utm_source, payload.utm_medium, payload.utm_campaign, payload.ref].filter(Boolean).join(' / ') || 'direct',
             Page: payload.page, Submitted: payload.ts
           }) });
