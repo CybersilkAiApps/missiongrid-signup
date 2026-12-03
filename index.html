@@ -209,6 +209,7 @@
         y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
     })(window, document, "clarity", "script", "zn4ndfz3mp");
 </script>
+<script src="posthog.js"></script>
 </head>
 <body>
 <div class="backdrop"></div><div class="glow"></div>
@@ -424,6 +425,13 @@
   const err = document.getElementById('err');
   const btn = document.getElementById('submit');
 
+  let started = false;
+  form.addEventListener('focusin', () => {
+    if (started) return; started = true;
+    mgTrack('signup_form_started', params());
+  });
+  function fail(reason, msg){ err.textContent = msg; mgTrack('signup_validation_error', { reason }); }
+
   function params(){
     const q = new URLSearchParams(location.search);
     return { utm_source:q.get('utm_source')||'', utm_medium:q.get('utm_medium')||'', utm_campaign:q.get('utm_campaign')||'', ref:q.get('ref')||'' };
@@ -434,16 +442,16 @@
     err.textContent = '';
     const d = Object.fromEntries(new FormData(form).entries());
     if (d.company_site) return; // bot
-    if (!d.name || d.name.trim().length < 2) { err.textContent = 'Please enter your name.'; return; }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(d.email || '')) { err.textContent = 'Please enter a valid email.'; return; }
-    if (!d.role) { err.textContent = 'Please choose what best describes you.'; return; }
-    if (!document.getElementById('agree').checked) { err.textContent = 'Please agree to the Founding Access Terms and Privacy Policy to join.'; return; }
-    if (!document.getElementById('consent').checked) { err.textContent = 'Please tick the box so we can email your launch access.'; return; }
+    if (!d.name || d.name.trim().length < 2) { fail('name', 'Please enter your name.'); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(d.email || '')) { fail('email', 'Please enter a valid email.'); return; }
+    if (!d.role) { fail('role', 'Please choose what best describes you.'); return; }
+    if (!document.getElementById('agree').checked) { fail('terms', 'Please agree to the Founding Access Terms and Privacy Policy to join.'); return; }
+    if (!document.getElementById('consent').checked) { fail('consent', 'Please tick the box so we can email your launch access.'); return; }
 
     btn.disabled = true; btn.firstChild.textContent = 'Locking in your spot… ';
     const payload = { name:d.name.trim(), email:d.email.trim().toLowerCase(), role:d.role, agents:d.agents||'', ...params(),
                       page:location.href, ts:new Date().toISOString(),
-                      terms_accepted:'yes', terms_version:'2026-12-03.3', marketing_consent:'yes' };
+                      terms_accepted:'yes', terms_version:'2026-12-03.4', marketing_consent:'yes' };
 
     try {
       if (window.MG_SHEET_ENDPOINT) {
@@ -468,9 +476,13 @@
       }
       const n = Math.abs([...payload.email].reduce((h,c) => (h*31 + c.charCodeAt(0))|0, 7)) % 9000 + 1000;
       document.getElementById('callsign').textContent = 'FOUNDER · MG-' + n;
+      mgIdentify(payload.email, { email: payload.email, name: payload.name, role: payload.role, agents: payload.agents, founding_member: true });
+      mgTrack('founding_signup', { role: payload.role, agents: payload.agents, utm_source: payload.utm_source,
+        utm_medium: payload.utm_medium, utm_campaign: payload.utm_campaign, ref: payload.ref, terms_version: payload.terms_version });
       form.style.display = 'none';
       document.getElementById('success').style.display = 'block';
     } catch (ex) {
+      mgTrack('signup_failed', { error: String(ex && ex.message || ex) });
       err.textContent = 'Something went wrong. Please try again in a moment.';
       btn.disabled = false; btn.firstChild.textContent = 'Join the founding launch ';
     }
