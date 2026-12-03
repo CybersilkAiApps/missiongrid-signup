@@ -5,7 +5,8 @@
  */
 const SHEET_NAME = 'Signups';
 const NOTIFY_EMAIL = 'hello@cybersilk.online'; // set to '' to turn off email alerts
-const HEADERS = ['Timestamp', 'Name', 'Email', 'Role', 'Agents', 'UTM Source', 'UTM Medium', 'UTM Campaign', 'Ref', 'Page'];
+const HEADERS = ['Timestamp', 'Name', 'Email', 'Role', 'Agents', 'UTM Source', 'UTM Medium', 'UTM Campaign', 'Ref', 'Page', 'Tier'];
+const LIFETIME_CAP = 100; // first 100 sign-ups get lifetime access
 
 function doPost(e) {
   const lock = LockService.getScriptLock();
@@ -26,23 +27,33 @@ function doPost(e) {
       if (emails.includes(email)) return out({ ok: true, duplicate: true });
     }
 
+    if (sh.getRange(1, 11).getValue() !== 'Tier') sh.getRange(1, 11).setValue('Tier');
+    const founderNo = sh.getLastRow(); // header is row 1, so this is the new sign-up's number
+    const tier = founderNo <= LIFETIME_CAP ? 'Lifetime' : '2 months free';
     const clip = v => String(v || '').slice(0, 300);
     sh.appendRow([new Date(), clip(d.name), email, clip(d.role), clip(d.agents),
-                  clip(d.utm_source), clip(d.utm_medium), clip(d.utm_campaign), clip(d.ref), clip(d.page)]);
+                  clip(d.utm_source), clip(d.utm_medium), clip(d.utm_campaign), clip(d.ref), clip(d.page), tier]);
     if (NOTIFY_EMAIL) {
       const src = [d.utm_source, d.utm_medium, d.utm_campaign, d.ref].filter(Boolean).join(' / ') || 'direct';
       MailApp.sendEmail({
         to: NOTIFY_EMAIL, replyTo: email,
-        subject: 'New MissionGrid founder: ' + clip(d.name),
+        subject: 'New MissionGrid founder #' + founderNo + ' (' + tier + '): ' + clip(d.name),
         body: 'Name: ' + clip(d.name) + '\nEmail: ' + email + '\nRole: ' + clip(d.role) +
               '\nAgents used: ' + (clip(d.agents) || '-') + '\nSource: ' + src +
-              '\nTotal sign-ups: ' + (sh.getLastRow() - 1) + '\n\nSheet: ' + ss.getUrl()
+              '\nTier: ' + tier + '\nTotal sign-ups: ' + (sh.getLastRow() - 1) + '\n\nSheet: ' + ss.getUrl()
       });
     }
     return out({ ok: true });
   } finally {
     lock.releaseLock();
   }
+}
+
+/** GET ?action=count -> { signups, cap } so the page can show lifetime spots left. Returns counts only. */
+function doGet(e) {
+  const sh = getSheet_().getSheetByName(SHEET_NAME);
+  const signups = sh ? Math.max(0, sh.getLastRow() - 1) : 0;
+  return out({ ok: true, signups: signups, cap: LIFETIME_CAP });
 }
 
 function out(o) {
