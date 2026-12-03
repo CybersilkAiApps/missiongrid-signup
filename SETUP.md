@@ -41,3 +41,10 @@ DNS can take from a few minutes up to 24 hours.
 ## Tracking
 Links like `https://missiongrid.cloud/?utm_source=tiktok&utm_campaign=founding` fill the UTM columns in the sheet.
 
+
+## PostHog analytics
+1. In PostHog, open Settings → Project and copy the **Project API key** (starts with `phc_`).
+2. Paste it into `posthog.js`: `var MG_POSTHOG_KEY = "phc_…";` and commit. (EU cloud project? Also set `MG_POSTHOG_HOST` to `https://eu.i.posthog.com`.)
+3. Until the key is set, PostHog doesn't load.
+
+Events sent: `$pageview`, `$pageleave`, `signup_form_started`, `signup_validation_error` (with `reason`), `founding_signup` (role, agents, UTM tags) and `signup_failed`. Each sign-up is identified by email, so you can see the visits that led to it. Session replays mask typed input.
