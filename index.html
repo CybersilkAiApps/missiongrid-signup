@@ -302,9 +302,46 @@
 .mg-links{display:flex;flex-wrap:wrap;gap:12px;margin:20px 0}.mg-links a{border:1px solid var(--orange);border-radius:6px;padding:10px 14px}
 .mg-offer{border:1px solid var(--orange);border-radius:12px;padding:clamp(20px,4vw,40px);background:var(--panel)}.mg-offer .btn{display:inline-flex;width:auto;margin-top:18px}
 .mg-status{font-size:.85rem;opacity:.8;margin-top:12px}.mg-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px}.mg-grid .solve{padding:22px}
+
+/* shared memory & handoffs */
+.mem-top{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:14px;margin-top:48px;align-items:stretch}
+.ledger{margin-top:0;max-width:none;order:0}
+.lg-row{display:grid;grid-template-columns:minmax(0,1fr) auto 104px;gap:14px;align-items:center;padding:10px;font-size:13.5px}
+.lg-row+.lg-row{border-top:1px dashed var(--line)}
+.lg-row .fact{min-width:0}
+.lg-row .fact small{display:block;font-family:var(--f-mono);font-size:10.5px;color:var(--dim);letter-spacing:.06em}
+.lg-row .fact span{font-family:var(--f-mono);font-size:12.5px;overflow-wrap:anywhere}
+.lg-row.old .fact span{text-decoration:line-through;color:var(--dim)}
+.lg-src{font-family:var(--f-mono);font-size:10.5px;color:var(--muted);letter-spacing:.06em;white-space:nowrap}
+.lg-src b{color:var(--orange);font-weight:600;margin-left:4px}
+.lg-row .st{text-align:center}
+.st.rej{color:var(--danger);border-color:rgba(255,138,101,.45)}
+.st.sup{color:var(--dim);border-style:dashed}
+.st.dis{color:var(--orange);border-color:var(--orange-line);background:var(--orange-dim)}
+.st.qua{color:var(--muted);border-style:dashed;border-color:var(--muted)}
+.ladder{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;display:flex;flex-direction:column}
+.ladder h4{font-family:var(--f-mono);font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:16px;font-weight:500}
+.ladder ol{list-style:none;display:grid;gap:8px}
+.ladder li{display:grid;grid-template-columns:30px 1fr;gap:12px;align-items:center;padding:10px 12px;border:1px solid var(--line-2);border-radius:10px;background:var(--bg)}
+.ladder li:first-child{border-color:var(--orange);background:var(--orange-dim)}
+.ladder .rk{font-family:var(--f-mono);font-weight:600;font-size:16px;color:var(--orange);text-align:center}
+.ladder li b{display:block;font-weight:500;font-size:14.5px}
+.ladder li small{display:block;font-family:var(--f-mono);font-size:10.5px;color:var(--dim);letter-spacing:.06em}
+.ladder .rules{list-style:none;margin-top:auto;padding-top:18px;display:grid;gap:7px;font-size:13px;color:var(--muted)}
+.ladder .rules li{display:block;padding:0;border:0;background:none;padding-left:16px;position:relative}
+.ladder .rules li:first-child{border:0;background:none}
+.ladder .rules li::before{content:"›";position:absolute;left:2px;color:var(--orange);font-family:var(--f-mono)}
+.mem-cards{margin-top:14px}
+.solve .spec{font-family:var(--f-mono);font-size:11.5px;color:var(--dim);letter-spacing:.04em;border-top:1px dashed var(--line-2);padding-top:12px;margin-top:auto;overflow-wrap:anywhere}
+@media (max-width:1024px){.mem-top{grid-template-columns:1fr}}
+@media (max-width:640px){
+  .lg-row{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"fact st" "src st";row-gap:4px}
+  .lg-row .fact{grid-area:fact}.lg-src{grid-area:src}.lg-row .st{grid-area:st}
+  .ledger .deck-foot{flex-direction:column;gap:4px}
+}
 </style></head>
 <body>
-<div class="backdrop"></div><div class="glow"></div><nav class="mg-nav" aria-label="Main navigation"><a href="#platform">Platform</a><a href="#solutions">Solutions</a><a href="#agencies">Agencies</a><a href="#security">Security</a><a href="#developers">Developers</a><a href="#join">Get started</a></nav>
+<div class="backdrop"></div><div class="glow"></div><nav class="mg-nav" aria-label="Main navigation"><a href="#platform">Platform</a><a href="#solutions">Solutions</a><a href="#agencies">Agencies</a><a href="#security">Security</a><a href="#memory">Memory</a><a href="#developers">Developers</a><a href="#join">Get started</a></nav>
 
 <div id="mg-hero" style="height:100svh;background:#0B0B0C"></div>
 <noscript><style>#mg-hero{display:none}</style></noscript>
@@ -408,6 +445,7 @@
               <label class="chip"><input type="checkbox" name="features" value="Universal Output Docking"><span>Outputs in one place</span></label>
               <label class="chip"><input type="checkbox" name="features" value="ARGOS Security"><span>ARGOS security</span></label>
               <label class="chip"><input type="checkbox" name="features" value="Live Operations Centre"><span>Live monitoring</span></label>
+              <label class="chip"><input type="checkbox" name="features" value="Shared Memory &amp; Handoffs"><span>Shared memory &amp; handoffs <i class="soon">soon</i></span></label>
               <label class="chip"><input type="checkbox" name="features" value="Agent Benchmarking"><span>Agent benchmarking <i class="soon">soon</i></span></label>
               <label class="chip"><input type="checkbox" name="features" value="Smart Delegation"><span>Auto task delegation <i class="soon">soon</i></span></label>
               <label class="chip"><input type="checkbox" name="features" value="Local AI models"><span>Local AI models <i class="soon">soon</i></span></label>
@@ -591,7 +629,74 @@
 <div class="solve" id="marketing"><h3>Marketing agencies</h3><p>Coordinate research, content and reporting agents across supported workflows and direct outputs where teams need them.</p><div class="mg-links"><a href="#join">Register interest</a></div></div>
 <div class="solve" id="business"><h3>Businesses &amp; enterprises</h3><p>Gain greater visibility over AI operations, supported integrations and output destinations.</p><div class="mg-links"><a href="#local-ai">Explore private AI</a></div></div>
 </div></div></section>
-<section id="security"><div class="wrap"><p class="eyebrow">// missiongrid × ARGOS</p><h2>Intelligence needs oversight.</h2><p class="intro">ARGOS is designed to screen routed AI interactions, apply access and output policies, and monitor supported activity. It cannot protect actions outside its enforcement path.</p><p class="mg-status">Security roadmap · Availability subject to integration verification.</p></div></section>
+<section id="security"><div class="wrap"><p class="eyebrow">// missiongrid × ARGOS</p><h2>Intelligence needs oversight.</h2><p class="intro">ARGOS is designed to screen routed AI interactions, apply access and output policies, and monitor supported activity. It cannot protect actions outside its enforcement path.</p><p class="mg-status">Security roadmap · Availability subject to integration verification.</p><div class="mg-links"><a href="#memory">How agents share memory →</a></div></div></section>
+<section class="reveal" id="memory">
+  <div class="wrap">
+    <p class="eyebrow">// shared memory &amp; handoffs</p>
+    <h2>One shared memory. Clean handoffs. <span style="color:var(--orange)">You keep the final say.</span></h2>
+    <p class="intro">When agents pass security work to each other, or back to you, context gets lost, overwritten or guessed. We're building a Shared Temporal Memory &amp; Handoff Governance Engine so every agent works from the same record of what's true, who said it and when, and no agent can overrule you.</p>
+
+    <div class="mem-top">
+      <div class="deck hud ledger" aria-label="Illustrative example of a shared memory ledger">
+        <div class="deck-top"><span><b>Shared memory</b> · incident 0412</span><span>Preview</span></div>
+        <div class="deck-rows">
+          <div class="lg-row"><span class="fact"><small>HOST · web-02</small><span>isolated = true</span></span><span class="lg-src">HUMAN_OVERRIDE<b>4</b></span><span class="st live">ACTIVE</span></div>
+          <div class="lg-row old"><span class="fact"><small>HOST · web-02</small><span>isolated = false</span></span><span class="lg-src">AGENT_INFERENCE<b>1</b></span><span class="st rej">REJECTED</span></div>
+          <div class="lg-row old"><span class="fact"><small>IDENTITY · svc-backup</small><span>mfa = pending</span></span><span class="lg-src">ENRICHMENT_TOOL<b>2</b></span><span class="st sup">SUPERSEDED</span></div>
+          <div class="lg-row"><span class="fact"><small>IDENTITY · svc-backup</small><span>mfa = reset</span></span><span class="lg-src">CLOUD_CONTROL_PLANE<b>3</b></span><span class="st live">ACTIVE</span></div>
+          <div class="lg-row"><span class="fact"><small>ALERT · A-7731</small><span>severity = high / critical</span></span><span class="lg-src">ENRICHMENT_TOOL ×2<b>2</b></span><span class="st dis">DISPUTED</span></div>
+          <div class="lg-row"><span class="fact"><small>SESSION · s-9f2</small><span>owner = "probably admin?"</span></span><span class="lg-src">AGENT_INFERENCE<b>1</b></span><span class="st qua">QUARANTINED</span></div>
+        </div>
+        <div class="deck-foot"><span>HANDOFF SENDS: ACTIVE · CHANGES · DISPUTED</span><span>ILLUSTRATIVE</span></div>
+      </div>
+
+      <div class="ladder">
+        <h4>Chain of authority</h4>
+        <ol aria-label="Authority ranks, highest first">
+          <li><span class="rk">4</span><span><b>You</b><small>HUMAN_OVERRIDE</small></span></li>
+          <li><span class="rk">3</span><span><b>Your cloud platform</b><small>CLOUD_CONTROL_PLANE</small></span></li>
+          <li><span class="rk">2</span><span><b>Security tools &amp; lookups</b><small>ENRICHMENT_TOOL</small></span></li>
+          <li><span class="rk">1</span><span><b>An agent's best guess</b><small>AGENT_INFERENCE</small></span></li>
+        </ol>
+        <ul class="rules">
+          <li>Same or higher rank replaces the current fact.</li>
+          <li>Lower rank is rejected and logged.</li>
+          <li>Equal rank from different sources, close together: marked Disputed for review.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="solves mem-cards">
+      <div class="solve">
+        <span class="num">01 · FULL TIMELINE</span>
+        <h3>Nothing is erased. Old facts become history.</h3>
+        <p class="pain">Every fact records when it was true in the real world and, separately, when MissionGrid learned it. When a fact changes, the old one is closed and marked superseded, never deleted, so you can see what any agent knew at any moment.</p>
+        <p class="spec">[valid_from, valid_to) · recorded_at · SUPERSEDED</p>
+      </div>
+      <div class="solve">
+        <span class="num">02 · CHAIN OF AUTHORITY</span>
+        <h3>Agents can't overrule you.</h3>
+        <p class="pain">Facts follow a fixed order of authority, with your overrides at the top and agent guesses at the bottom. A lower source can't overwrite a higher one, and equal sources that disagree are flagged Disputed instead of one quietly winning.</p>
+        <p class="spec">HUMAN 4 › CLOUD 3 › TOOL 2 › AGENT 1 · DISPUTED</p>
+      </div>
+      <div class="solve">
+        <span class="num">03 · STRICT RECORDS</span>
+        <h3>Vague data waits in quarantine.</h3>
+        <p class="pain">Memory only accepts typed security records: identities, hosts, sessions, alerts and remediation actions. Ambiguous or low-confidence extractions are held in quarantine instead of being trusted.</p>
+        <p class="spec">Identity · Host · Session · Alert · RemediationAction · QUARANTINED</p>
+      </div>
+      <div class="solve">
+        <span class="num">04 · COMPACT HANDOFFS</span>
+        <h3>The next agent gets the changes, not the transcript.</h3>
+        <p class="pain">A handoff carries only the facts that are active now, what changed since the last checkpoint and anything still disputed. No full chat logs or raw data dumps for the next agent to wade through.</p>
+        <p class="spec">get_handoff_context(since_checkpoint)</p>
+      </div>
+    </div>
+
+    <div class="mg-links"><a href="#join" data-mg-feature="Shared Memory &amp; Handoffs">I want shared memory →</a></div>
+    <p class="mg-status">In development · availability to be verified. The ledger above is an illustrative example, not live data.</p>
+  </div>
+</section>
 <section id="local-ai"><div class="wrap"><p class="eyebrow">// private AI roadmap</p><h2>Your AI. Your infrastructure. Your control.</h2><p class="intro">We are working towards connecting locally hosted AI models and agents alongside cloud providers, giving businesses more control over where information is processed. Local inference alone does not guarantee privacy or quantum-resistant security.</p><div class="mg-grid"><div class="solve"><h3>Local models</h3><p>Planned support for private inference.</p></div><div class="solve"><h3>Cloud interoperability</h3><p>Planned connections across cloud and local systems.</p></div><div class="solve"><h3>Data sovereignty</h3><p>Greater control over processing and output destinations, subject to deployment configuration.</p></div></div></div></section>
 <section id="agencies"><div class="wrap"><div class="mg-offer"><p class="eyebrow">// exclusive Christmas offer</p><h2>Build your AI business with MissionGrid.</h2><h3 style="color:var(--orange);font-size:clamp(24px,5vw,40px)">Free Agency Dashboard</h3><p>Proposed offer for the first five qualifying agency partners. Bring clients into a unified AI management environment and explore recurring service opportunities.</p><a class="btn" href="#join" data-mg-role="Agency">Become an Agency Partner →</a><p class="mg-status">Register interest. Customer subscriptions priced separately. Offer terms and dashboard availability to be confirmed.</p></div></div></section>
 <section id="developers"><div class="wrap"><p class="eyebrow">// developer access</p><h2>Build without boundaries.</h2><p class="intro">Help shape universal AI infrastructure. Register interest in developer access and tell us which integrations you need.</p><div class="mg-grid"><div class="solve"><h3>CLI</h3><p class="mg-status">Developer roadmap · availability to be verified</p></div><div class="solve"><h3>MCP</h3><p class="mg-status">Developer roadmap · availability to be verified</p></div><div class="solve"><h3>SDK</h3><p class="mg-status">Developer roadmap · availability to be verified</p></div><div class="solve"><h3>Gateway</h3><p class="mg-status">Developer roadmap · availability to be verified</p></div><div class="solve"><h3>Local Bridge</h3><p class="mg-status">Developer roadmap · availability to be verified</p></div><div class="solve"><h3>Custom API</h3><p class="mg-status">Developer roadmap · availability to be verified</p></div></div><div class="mg-links"><a href="#join" data-mg-role="AI developer">Request Developer Access →</a></div></div></section>
@@ -617,6 +722,7 @@
         <details><summary>What happens after the 2 months?</summary><p>We'll tell you the price of continuing before your free period ends, and you're only charged if you choose a paid plan.</p></details>
         <details><summary>Is MissionGrid another AI model?</summary><p>No. MissionGrid doesn't replace the AI platforms you use. It removes the fragmentation between them, giving you one place to connect, command and protect your agents.</p></details>
         <details><summary>What is ARGOS?</summary><p>ARGOS is a planned security layer for supported routed interactions. It does not cover actions outside its enforcement path.</p></details>
+        <details><summary>What is shared memory &amp; handoffs?</summary><p>A feature we're building so every agent working on a security incident shares one time-stamped record of the facts: what each fact says, who or what reported it, when it was true and when it changed. Your overrides always win, conflicting claims are flagged for review, and when work passes to the next agent it gets only what's current and what changed. It's in development, and founding members hear first.</p></details>
         <details><summary>When does it launch?</summary><p>Founding members hear first. Sign up and we'll email you as soon as your access is ready.</p></details>
       </div>
     </div>
@@ -663,6 +769,11 @@
 
   const form = document.getElementById('signup');
   document.querySelectorAll('[data-mg-role]').forEach(link => link.addEventListener('click', () => { document.getElementById('role').value = link.dataset.mgRole; }));
+  // "I want shared memory" style links pre-tick the matching feature chip in step 2
+  document.querySelectorAll('[data-mg-feature]').forEach(link => link.addEventListener('click', () => {
+    const box = [...form.querySelectorAll('input[name="features"]')].find(b => b.value === link.dataset.mgFeature);
+    if (box && !box.checked){ box.checked = true; box.dispatchEvent(new Event('change', {bubbles:true})); }
+  }));
   const err = document.getElementById('err');
   const btn = document.getElementById('submit');
   const steps = [...form.querySelectorAll('.step')];
